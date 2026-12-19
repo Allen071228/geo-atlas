@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>寰球星图 · 3D 地理知识点地球</title>
-<meta name="description" content="一个可旋转、可点击的 3D 地理知识点网站，覆盖地貌、大气、水文、人文与地层，附高中拓展公式。">
+<meta name="description" content="可旋转、可点击的 3D 地理知识点地球，覆盖地貌、板块、水文、大气、盐场、人文与洋流。">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap">
 <style>
 :root{
-  --bg:#07111f; --bg2:#0b1728; --panel:rgba(10,24,40,.78); --panel2:rgba(16,35,55,.92);
+  --bg:#07111f; --bg2:#0b1728; --panel:rgba(10,24,40,.82); --panel2:rgba(16,35,55,.94);
   --line:rgba(148,197,255,.18); --text:#eaf3ff; --muted:#9db4c9; --gold:#f4d38a;
-  --sky:#7dd3fc; --green:#a3e635; --pink:#f472b6; --amber:#f59e0b; --violet:#c084fc; --cyan:#38bdf8;
+  --sky:#7dd3fc; --green:#a3e635; --pink:#f472b6; --amber:#f59e0b; --violet:#c084fc; --cyan:#38bdf8; --yellow:#facc15;
   --radius:22px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,21 +29,24 @@ canvas{display:block}
 .chip:hover{color:var(--text);border-color:rgba(125,211,252,.45)}
 .chip.active{background:linear-gradient(135deg,rgba(125,211,252,.22),rgba(192,132,252,.18));color:var(--text);border-color:rgba(125,211,252,.45)}
 
-.side{position:fixed;right:22px;top:96px;bottom:28px;width:min(392px,calc(100vw - 36px));z-index:25;display:flex;flex-direction:column;gap:12px}
+.side{position:fixed;right:22px;top:96px;bottom:28px;width:min(410px,calc(100vw - 36px));z-index:25;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px);box-shadow:0 18px 60px rgba(0,0,0,.35)}
 .search-wrap{padding:14px 16px}
 .search-wrap input{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);border-radius:14px;padding:11px 13px;font-size:14px;outline:none}
 .search-wrap input::placeholder{color:var(--muted)}
 .search-wrap .count{margin-top:9px;font-size:12px;color:var(--muted)}
 
-.detail{flex:1;overflow:auto;padding:22px;display:none}
+.detail{flex:1;overflow:auto;padding:22px;display:none;position:relative}
 .detail.open{display:block}
-.detail .close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;font-size:18px}
+.detail .close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;font-size:18px;z-index:2}
 .detail .meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
 .badge{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted)}
 .badge.cat{color:var(--text)}
 .detail h2{font-family:"Noto Serif SC",serif;font-size:28px;letter-spacing:.04em;margin-bottom:4px}
 .coord{color:var(--muted);font-size:13px}
+.img-wrap{height:190px;border-radius:18px;overflow:hidden;margin:14px 0 8px;background:linear-gradient(135deg,#123047,#0b1b2c);border:1px solid var(--line)}
+.spot-img{width:100%;height:100%;object-fit:cover;display:block}
+.img-caption{font-size:12px;color:var(--muted);margin-bottom:10px}
 .tabs{display:flex;gap:8px;margin:18px 0}
 .tab{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:14px;padding:10px;cursor:pointer;font-size:13px}
 .tab.active{color:var(--text);background:rgba(125,211,252,.14);border-color:rgba(125,211,252,.35)}
@@ -56,8 +59,11 @@ canvas{display:block}
 .formula .label{font-size:11px;letter-spacing:.2em;color:var(--gold);margin-bottom:8px}
 .formula code{font-size:17px;color:#fff;font-family:"Cambria Math","Times New Roman",serif}
 .advanced-note{color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px}
+.source{margin-top:12px;padding:10px 12px;border-left:3px solid var(--gold);color:var(--muted);font-size:12px;line-height:1.7;background:rgba(255,255,255,.03)}
 .related{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
 .related button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:12px;cursor:pointer}
+.related button:hover{color:var(--text)}
+.warm{color:#fca5a5}.cold{color:#7dd3fc}
 
 .intro{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(16,43,67,.55),rgba(4,10,18,.92));padding:24px}
 .intro-box{max-width:680px;text-align:center}
@@ -76,9 +82,10 @@ canvas{display:block}
   .brand h1{font-size:20px}
   .top-actions{gap:6px;max-width:62vw}
   .chip{padding:7px 10px;font-size:12px}
-  .side{left:14px;right:14px;top:auto;bottom:14px;width:auto;max-height:52vh}
+  .side{left:14px;right:14px;top:auto;bottom:14px;width:auto;max-height:56vh}
   .detail{padding:18px}
   .detail h2{font-size:23px}
+  .img-wrap{height:150px}
   .legend{display:none}
   .hint{left:16px;bottom:18px;font-size:12px}
 }
@@ -97,26 +104,27 @@ canvas{display:block}
     <button class="chip active" data-layer="surface">地表</button>
     <button class="chip" data-layer="atmosphere">大气</button>
     <button class="chip" data-layer="hydro">水文</button>
+    <button class="chip" data-layer="current">洋流</button>
     <button class="chip" data-layer="crust">地层</button>
   </nav>
 </header>
 
 <aside class="side">
   <div class="card search-wrap">
-    <input id="search" type="search" placeholder="搜索地形、洋流、城市、盆地……">
+    <input id="search" type="search" placeholder="搜索地形、洋流、盐场、城市、盆地……">
     <div class="count" id="count"></div>
   </div>
   <section class="card detail" id="detail" aria-live="polite"></section>
 </aside>
 
 <div class="legend" id="legend"></div>
-<div class="hint"><b>拖动</b>旋转地球 · <b>滚轮 / 双指</b>缩放 · <b>点击光点</b>查看知识点</div>
+<div class="hint"><b>拖动</b>旋转地球 · <b>滚轮 / 双指</b>缩放 · <b>点击光点或洋流箭头</b>查看知识点</div>
 
 <div class="intro" id="intro">
   <div class="intro-box">
     <div class="eyebrow">From Surface to Atmosphere</div>
     <h2>寰球星图</h2>
-    <p>从高原裂谷到大气环流，从洋流沉积到城市区位。拖动这颗 3D 地球，点击发光点位，查看中学地理要点与少量大学拓展公式。</p>
+    <p>从高原裂谷到大气环流，从盐田沉积到城市区位，再到环绕大洋的洋流箭头。拖动这颗 3D 地球，点击发光点位，查看中学地理要点与大学通识拓展。</p>
     <button class="cta" id="startBtn">点亮地球 ✦</button>
   </div>
 </div>
@@ -134,117 +142,266 @@ const CATEGORIES = {
   hydro: {label:'水文', color:'#38bdf8'},
   atmosphere: {label:'大气', color:'#c084fc'},
   human: {label:'人文', color:'#f472b6'},
-  underground: {label:'地下', color:'#a3e635'}
+  underground: {label:'地下', color:'#a3e635'},
+  salt: {label:'盐场', color:'#facc15'},
+  current: {label:'洋流', color:'#22d3ee'}
 };
 
 const PLACES = [
   {
-    id:'tibet', name:'青藏高原', lat:34.8, lon:88.5, cat:'plate',
+    id:'tibet', name:'青藏高原', lat:34.8, lon:88.5, cat:'plate', image:'tibet',
     school:['亚欧板块与印度洋板块碰撞挤压，地壳不断抬升，形成世界最高高原。','平均海拔高，气温低，冰川与冻土广布，是多条大江大河的源头。','高原地形会影响周边气流运动，形成独特的高原气候与垂直差异。'],
-    advanced:{formula:'Δh = h₂ − h₁', note:'海拔是某地高出海平面的高度；相对高度表示两地海拔差。高原近地面受热后可产生局地热力上升气流，增强局部对流。'},
+    advanced:{formula:'Δh = h₂ − h₁', note:'海拔是某地高出海平面的高度；相对高度表示两地海拔差。高原近地面受热后可产生局地热力上升气流，增强局部对流。', source:'通识参照：《自然地理学》地形与地貌章节。'},
     related:['everest','andes','tarim']
   },
   {
-    id:'everest', name:'珠穆朗玛峰', lat:27.99, lon:86.92, cat:'landform',
+    id:'everest', name:'珠穆朗玛峰', lat:27.99, lon:86.92, cat:'landform', image:'everest',
     school:['喜马拉雅山脉主峰，位于中国与尼泊尔边境，是世界最高峰。','板块持续挤压使山脉缓慢抬升，山峰形态受冰川、风化和坡面侵蚀共同塑造。','山地垂直自然带随海拔升高而变化，植物、气候和景观分层明显。'],
-    advanced:{formula:'α = arctan(h / d)', note:'坡度由垂直高差 h 与水平距离 d 决定；坡度越陡，坡面物质越容易失稳，侵蚀与滑坡风险也越高。'},
-    related:['tibet','andes']
+    advanced:{formula:'α = arctan(h / d)', note:'坡度由垂直高差 h 与水平距离 d 决定；坡度越陡，坡面物质越容易失稳，侵蚀与滑坡风险也越高。', source:'通识参照：《地貌学》坡度与坡面侵蚀章节。'},
+    related:['tibet','andes','karst']
   },
   {
-    id:'andes', name:'安第斯山脉', lat:-31.5, lon:-70.2, cat:'plate',
+    id:'andes', name:'安第斯山脉', lat:-31.5, lon:-70.2, cat:'plate', image:'andes',
     school:['美洲板块与南极洲板块挤压形成，呈南北走向纵贯南美西部。','山脉阻挡西风，迎风坡形成地形雨，背风坡气流下沉，气候偏干旱。','西侧海岸陡峭，东坡向着亚马孙平原缓缓降低。'],
-    advanced:{formula:'迎风坡降水先增后减，背风坡为焚风效应', note:'气流在迎风坡抬升冷却成云致雨；越过山脊后下沉增温，空气变得干燥，可形成焚风。'},
+    advanced:{formula:'T_z = T₀ − Γ z', note:'Γ 为气温垂直递减率；气流抬升冷却成云致雨，越过山脊后下沉增温、空气变干，可形成焚风。', source:'通识参照：《气象学与气候学》地形雨与焚风章节。'},
     related:['tibet','mariana','peru']
   },
   {
-    id:'rift', name:'东非大裂谷', lat:-1.5, lon:36.5, cat:'underground',
+    id:'rift', name:'东非大裂谷', lat:-1.5, lon:36.5, cat:'underground', image:'rift',
     school:['板块张裂拉伸形成的巨型断裂带，被称为“地球表面最大的伤疤”。','中间地块下沉，两侧抬升，沿线多湖泊、火山和断层。','未来若继续张裂，海水可能沿裂谷进入，形成新的海洋。'],
-    advanced:{formula:'离散边界：岩石圈受拉张 → 地幔上涌', note:'拉张作用使地壳变薄并产生裂隙，地幔物质上涌冷却，推动两侧板块分离。'},
+    advanced:{formula:'ε̇ = du / dx', note:'张应变率描述相邻地块分离速度；拉张作用使地壳变薄并产生裂隙，地幔物质上涌冷却，推动两侧板块分离。', source:'通识参照：《自然地理学》板块构造章节。'},
     related:['iceland','mariana']
   },
   {
-    id:'mariana', name:'马里亚纳海沟', lat:18.2, lon:142.2, cat:'underground',
+    id:'mariana', name:'马里亚纳海沟', lat:18.2, lon:142.2, cat:'underground', image:'mariana',
     school:['大洋板块俯冲到大陆板块之下，形成地球上最深的海沟。','俯冲带地震、火山活动集中，是板块消亡边界的典型代表。','海沟深处压力巨大，环境黑暗寒冷，生物具有特殊适应性。'],
-    advanced:{formula:'p = p₀ + ρ g h', note:'静水压力随深度 h 近似线性增大；ρ 为海水密度，g 为重力加速度，p₀ 为海面压力。'},
+    advanced:{formula:'p = p₀ + ρ g h', note:'静水压力随深度 h 近似线性增大；ρ 为海水密度，g 为重力加速度，p₀ 为海面压力。', source:'通识参照：《海洋地质学》俯冲带与静水压力章节。'},
     related:['andes','rift','iceland']
   },
   {
-    id:'greatlakes', name:'北美五大湖', lat:45.0, lon:-83.0, cat:'hydro',
+    id:'greatlakes', name:'北美五大湖', lat:45.0, lon:-83.0, cat:'hydro', image:'greatlakes',
     school:['冰川侵蚀形成洼地，积水后构成世界最大淡水湖群之一。','湖泊可以调节河流径流，稳定周边气温，并提供航运、供水和渔业资源。','冰期过后，冰川消退留下大量湖盆与冰碛地貌。'],
-    advanced:{formula:'径流系数 α = R / P', note:'R 为流域径流深度，P 为降水量；差值代表蒸发、下渗、截留和人类取用等消耗。'},
+    advanced:{formula:'径流系数 α = R / P', note:'R 为流域径流深度，P 为降水量；差值代表蒸发、下渗、截留和人类取用等消耗。', source:'通识参照：《水文学》径流形成章节。'},
     related:['amazon','congo']
   },
   {
-    id:'amazon', name:'亚马孙平原', lat:-3.2, lon:-62.0, cat:'hydro',
+    id:'amazon', name:'亚马孙平原', lat:-3.2, lon:-62.0, cat:'hydro', image:'amazon',
     school:['地处赤道附近，全年高温多雨，形成世界最大的热带雨林区。','亚马孙河流量巨大、支流众多，流域覆盖广阔平原。','雨林通过光合作用、蒸腾和碳汇调节区域气候与全球碳氧平衡。'],
-    advanced:{formula:'水循环：蒸发 → 水汽输送 → 降水 → 径流', note:'植被越强，截留与蒸散越明显；平原地形使水流缓慢，河道蜿蜒，湿地广布。'},
+    advanced:{formula:'P = Q + E + ΔS', note:'水量平衡中，降水 P 等于径流 Q、蒸发 E 与蓄水量变化 ΔS 之和；平原地形使水流缓慢，河道蜿蜒，湿地广布。', source:'通识参照：《水文学》水量平衡章节。'},
     related:['congo','greatlakes']
   },
   {
-    id:'congo', name:'刚果盆地', lat:-1.2, lon:23.5, cat:'atmosphere',
+    id:'congo', name:'刚果盆地', lat:-1.2, lon:23.5, cat:'atmosphere', image:'congo',
     school:['四周高、中部低的封闭盆地，热带雨林气候全年湿热。','盆地内河流汇聚，形成稠密水系，水能与生物资源丰富。','地形使气流在盆地内汇聚，多云雨和雾。'],
-    advanced:{formula:'水系密度受降水、坡度、岩层透水性共同影响', note:'降水充足、坡度适中且岩层不易透水时，地表支流更容易发育成河网。'},
+    advanced:{formula:'河网密度 D = L / A', note:'L 为流域内河道总长度，A 为流域面积；降水充足、坡度适中且岩层不易透水时，支流更容易发育。', source:'通识参照：《地貌学》水系发育章节。'},
     related:['amazon','sahara']
   },
   {
-    id:'sahara', name:'撒哈拉沙漠', lat:23.5, lon:9.0, cat:'atmosphere',
+    id:'sahara', name:'撒哈拉沙漠', lat:23.5, lon:9.0, cat:'atmosphere', image:'sahara',
     school:['受副热带高压和干燥信风影响，全年干旱少雨，昼夜温差大。','地表以荒漠、戈壁和沙丘为主，绿洲依靠地下水或水源地存在。','周边居民活动与水源分布关系密切。'],
-    advanced:{formula:'Rₙ = (1 − α)S + L↓ − L↑', note:'Rₙ 为净辐射，α 为地表反射率；干燥沙面反射率高，夜间长波辐射散失快，降温明显。'},
+    advanced:{formula:'Rₙ = (1 − α)S + L↓ − L↑', note:'Rₙ 为净辐射，α 为地表反射率；干燥沙面反射率高，夜间长波辐射散失快，降温明显。', source:'通识参照：《气象学与气候学》辐射平衡章节。'},
     related:['tarim','deadsea']
   },
   {
-    id:'deadsea', name:'死海', lat:31.5, lon:35.5, cat:'hydro',
+    id:'deadsea', name:'死海', lat:31.5, lon:35.5, cat:'hydro', image:'deadsea',
     school:['位于西亚低洼地带，湖面是陆地最低点之一。','气候炎热干燥，蒸发旺盛，湖水盐度极高，浮力大。','周边断裂发育，属于板块边界附近的下沉洼地。'],
-    advanced:{formula:'浮力 F = ρ g V', note:'盐度高使水体密度 ρ 增大，相同体积 V 排开液体产生的浮力更强，人更容易浮在水面。'},
-    related:['sahara','rift']
+    advanced:{formula:'浮力 F = ρ g V', note:'盐度高使水体密度 ρ 增大，相同体积 V 排开液体产生的浮力更强，人更容易浮在水面。', source:'通识参照：《水文学》湖泊盐度与浮力章节。'},
+    related:['sahara','rift','uyuni']
   },
   {
-    id:'ganges', name:'恒河三角洲', lat:23.4, lon:90.5, cat:'human',
+    id:'ganges', name:'恒河三角洲', lat:23.4, lon:90.5, cat:'human', image:'ganges',
     school:['河流携带泥沙在河口沉积，形成地势低平的三角洲。','河网密布，土壤肥沃，灌溉水源充足，农业和人口高度密集。','季风洪水与风暴潮对聚落和交通有明显影响。'],
-    advanced:{formula:'人口密度 D = P / A', note:'P 为人口数量，A 为区域面积；平坦肥沃、水源充足的区域往往能承载更高人口密度。'},
+    advanced:{formula:'人口密度 D = P / A', note:'P 为人口数量，A 为区域面积；平坦肥沃、水源充足的区域往往能承载更高人口密度。', source:'通识参照：《经济地理学》人口分布章节。'},
     related:['yangtze','amazon']
   },
   {
-    id:'artesian', name:'大自流盆地', lat:-25.5, lon:138.5, cat:'underground',
+    id:'artesian', name:'大自流盆地', lat:-25.5, lon:138.5, cat:'underground', image:'artesian',
     school:['澳大利亚中部大型盆地，埋藏丰富的承压地下水。','岩层倾斜且上下有隔水层，地下水在压力作用下可沿井自动流出。','地下水常用于牧业供水，过度开采会影响水位和生态。'],
-    advanced:{formula:'承压水补给区与排泄区分离', note:'含水层被隔水层夹住，地下水承受压力；井位、水位和地质构造共同决定能否自流。'},
+    advanced:{formula:'承压水水头 H > 地面高程时可自流', note:'含水层被隔水层夹住，地下水承受压力；井位、水位和地质构造共同决定能否自流。', source:'通识参照：《水文地质学》承压水章节。'},
     related:['tarim','rift']
   },
   {
-    id:'iceland', name:'冰岛', lat:65.0, lon:-18.6, cat:'plate',
+    id:'iceland', name:'冰岛', lat:65.0, lon:-18.6, cat:'plate', image:'iceland',
     school:['位于大西洋洋中脊，板块张裂使火山、温泉和冰川并存。','新生洋壳在这里形成，地热资源丰富。','岛屿景观由火山岩、冰蚀地貌和海岸侵蚀共同塑造。'],
-    advanced:{formula:'洋中脊：地幔上涌 → 冷却成玄武岩 → 板块向两侧移动', note:'洋中脊是海底山脉，也是新洋壳生成处；张裂作用让地壳不断更新。'},
+    advanced:{formula:'洋中脊：地幔上涌 → 冷却成玄武岩 → 板块向两侧移动', note:'洋中脊是海底山脉，也是新洋壳生成处；张裂作用让地壳不断更新。', source:'通识参照：《地球科学概论》海底扩张章节。'},
     related:['rift','mariana']
   },
   {
-    id:'peru', name:'秘鲁寒流', lat:-14.5, lon:-75.5, cat:'hydro',
+    id:'peru', name:'秘鲁寒流', lat:-14.5, lon:-75.5, cat:'hydro', image:'ocean',
     school:['沿南美西岸自南向北流动，属于上升补偿流。','寒流降温减湿，使沿岸沙漠延伸；深层冷水上涌带来营养盐，形成渔场。','离岸风是表层海水被带走的重要原因。'],
-    advanced:{formula:'离岸风 → 表层水离岸 → 深层冷水补偿上升', note:'寒流使近地面空气冷却，大气稳定，不易对流成雨，因此沿岸干旱少云。'},
+    advanced:{formula:'v_e = τ / (ρ f)', note:'风应力 τ 推动埃克曼输送，f 为科里奥利参数；表层水离岸后，深层冷水上涌补偿。', source:'通识参照：《海洋学》风生海流与上升流章节。'},
     related:['kuroshio','andes']
   },
   {
-    id:'tarim', name:'塔里木盆地', lat:39.2, lon:82.5, cat:'atmosphere',
+    id:'tarim', name:'塔里木盆地', lat:39.2, lon:82.5, cat:'atmosphere', image:'tarim',
     school:['深居内陆，四周高山阻挡，海洋水汽难以到达。','温带大陆性气候，降水稀少，多沙漠、戈壁和内流河。','河流主要依靠高山冰雪融水补给，季节变化明显。'],
-    advanced:{formula:'内流河径流最终不注入海洋', note:'内流区水量受气温、融雪和蒸发影响；绿洲多分布在山麓水源和河流沿岸。'},
+    advanced:{formula:'Q = Q_snow + Q_g + Q_rain − E', note:'内流区水量受气温、融雪、地下水和蒸发影响；绿洲多分布在山麓水源和河流沿岸。', source:'通识参照：《水文学》内流河补给章节。'},
     related:['sahara','tibet']
   },
   {
-    id:'yangtze', name:'长江三角洲', lat:31.2, lon:121.5, cat:'human',
+    id:'yangtze', name:'长江三角洲', lat:31.2, lon:121.5, cat:'human', image:'yangtze',
     school:['河口冲积平原，地形平坦，河海联运便利，城市密集。','农业、工业、服务业和交通网络发达，是重要的城市群与经济区。','人口、产业与基础设施沿交通线和水源地集聚。'],
-    advanced:{formula:'区位：地形 · 水源 · 交通 · 市场 · 资源 · 政策', note:'城市与产业选址不只看单一因素，而是多要素叠加；河流冲积平原通常提供耕地、水源和航运条件。'},
+    advanced:{formula:'区位：地形 · 水源 · 交通 · 市场 · 资源 · 政策', note:'城市与产业选址不只看单一因素，而是多要素叠加；河流冲积平原通常提供耕地、水源和航运条件。', source:'通识参照：《经济地理学》城市区位章节。'},
     related:['ganges','europe']
   },
   {
-    id:'europe', name:'西欧城市群', lat:51.2, lon:4.2, cat:'human',
+    id:'europe', name:'西欧城市群', lat:51.2, lon:4.2, cat:'human', image:'europe',
     school:['平原广阔，气候温和，河运与海运发达，城市和工业密集。','城市之间通过交通网络共享市场、劳动力和基础设施。','高等级城市服务范围更大，等级越低，数量越多。'],
-    advanced:{formula:'城市等级越高，服务范围越大，数量越少', note:'城市群内部存在分工协作；交通条件决定城市之间的联系强度和要素流动效率。'},
+    advanced:{formula:'城市等级越高，服务范围越大，数量越少', note:'城市群内部存在分工协作；交通条件决定城市之间的联系强度和要素流动效率。', source:'通识参照：《经济地理学》城市体系章节。'},
     related:['yangtze','kuroshio']
   },
   {
-    id:'kuroshio', name:'黑潮（日本暖流）', lat:30.5, lon:135.0, cat:'hydro',
+    id:'kuroshio', name:'黑潮（日本暖流）', lat:30.5, lon:135.0, cat:'hydro', image:'ocean',
     school:['西北太平洋强大暖流，自西南向东北流动，影响日本及周边海域。','暖流增温增湿，与沿岸气候、渔场和海雾分布关系密切。','洋流是全球热量和水汽输送的重要途径。'],
-    advanced:{formula:'a_c = 2 Ω v sin φ', note:'a_c 为地转偏向加速度，Ω 为地球自转角速度，v 为速度，φ 为纬度；北半球向右偏，南半球向左偏。'},
+    advanced:{formula:'a_c = 2 Ω v sin φ', note:'a_c 为地转偏向加速度，Ω 为地球自转角速度，v 为速度，φ 为纬度；北半球向右偏，南半球向左偏。', source:'通识参照：《自然地理学》地转偏向力章节。'},
     related:['peru','europe']
+  },
+  {
+    id:'wall', name:'万里长城', lat:40.43, lon:116.57, cat:'human', image:'wall',
+    school:['长城多沿山脊线修建，依托山地地形形成防御屏障。','它也是古代农牧交错带、交通线和文化交流的重要地理界线。','山脊线常与分水岭、视野控制点和地形屏障相重合。'],
+    advanced:{formula:'山脊线 → 分水岭 · 视野控制点 · 地形屏障', note:'人文工程选址常与地形要素结合；山脊既限制交通，又便于瞭望和防守。', source:'通识参照：《人文地理学》军事与聚落选址章节。'},
+    related:['palace','loess']
+  },
+  {
+    id:'palace', name:'北京故宫', lat:39.916, lon:116.39, cat:'human', image:'palace',
+    school:['故宫位于北京中轴线核心，宫殿沿南北轴线对称展开。','前朝后寝、宫城居中，体现传统城市规划中的等级秩序。','建筑布局反映礼制、土地利用与空间功能分区。'],
+    advanced:{formula:'空间结构：轴线 · 对称 · 功能分区 · 等级秩序', note:'城市内部土地利用受历史、礼制、交通和功能需求共同影响。', source:'通识参照：《城市地理学》城市内部空间结构章节。'},
+    related:['wall','yangtze']
+  },
+  {
+    id:'uyuni', name:'乌尤尼盐沼', lat:-20.13, lon:-67.49, cat:'hydro', image:'uyuni',
+    school:['安第斯山间高原上的古老湖泊干涸后形成世界最大盐沼。','雨季薄盐壳覆盖水面，形成强烈镜面反射；旱季地表盐壳开裂。','盐分长期在封闭洼地积累，蒸发量远大于补给量。'],
+    advanced:{formula:'盐分积累：蒸发浓缩 → 结晶 → 盐壳/盐沼', note:'封闭水系缺少外泄通道，矿物盐随水分蒸发不断富集；盐度和盐壳厚度受气候与水文年代影响。', source:'通识参照：《地貌学》干旱区盐湖地貌章节。'},
+    related:['deadsea','artesian']
+  },
+  {
+    id:'kunming', name:'昆明准静止锋', lat:25.0, lon:102.7, cat:'atmosphere', image:'kunming',
+    school:['冬季冷空气南下，受云贵高原阻挡，锋面在昆明与贵阳之间徘徊。','昆明位于暖气团一侧，气温较高、晴天多；贵阳位于冷气团一侧，多阴雨冷湿天气。','准静止锋是冷暖气流势均力敌、长时间徘徊的锋面系统。'],
+    advanced:{formula:'锋面：冷暖气团交汇 → 抬升 → 云层与降水', note:'锋面坡度、气流稳定度和地形阻挡共同决定雨带位置与持续时间。', source:'通识参照：《气象学与气候学》锋面与准静止锋章节。'},
+    related:['congo','sahara']
+  },
+  {
+    id:'changlu', name:'长芦盐场', lat:39.0, lon:117.7, cat:'salt', image:'changlu',
+    school:['位于渤海湾西岸，淤泥质海岸平坦开阔，利于开辟盐田。','春秋季降水少、晴天多、多大风，蒸发旺盛，利于晒盐。','盐场需要平坦滩涂、便捷引海水条件和较稳定的蒸发环境。'],
+    advanced:{formula:'晒盐条件：E > P · 滩地平 · 晴天多 · 风向稳定', note:'E 为蒸发量，P 为降水量；海滩坡度越缓，越容易留存卤水并逐步结晶。', source:'通识参照：《经济地理学》海盐生产区位章节。'},
+    related:['budai','yinggehai','huaibei']
+  },
+  {
+    id:'budai', name:'布袋盐场', lat:23.15, lon:120.12, cat:'salt', image:'budai',
+    school:['位于台湾岛西南沿海，地形平坦，沙滩与滩涂开阔。','西南季风影响下晴天较多、日照充足，蒸发条件较好。','历史上是台湾重要海盐产区，现多转为文化与观光盐田。'],
+    advanced:{formula:'海水蒸发 → 卤水浓缩 → 结晶成盐', note:'盐田通常分为蒸发池与结晶池；浓度梯度控制卤水结晶过程。', source:'通识参照：《海洋资源开发》海盐生产章节。'},
+    related:['changlu','yinggehai']
+  },
+  {
+    id:'yinggehai', name:'莺歌海盐场', lat:18.52, lon:108.72, cat:'salt', image:'yinggehai',
+    school:['位于海南岛西南沿海，纬度低、气温高，蒸发旺盛。','地处背风一侧，晴天较多，沿海滩涂平坦广阔。','盐田沿海岸展开，可直接引海水晒盐。'],
+    advanced:{formula:'盐度随蒸发量增加而升高', note:'温度高、风速大、降水少都会加快海水浓缩，缩短结晶周期。', source:'通识参照：《水文学》海水盐度章节。'},
+    related:['changlu','budai']
+  },
+  {
+    id:'huaibei', name:'淮北盐场', lat:34.8, lon:119.2, cat:'salt', image:'huaibei',
+    school:['位于江苏北部黄海沿岸，属于传统淮盐产区。','淤泥质海岸宽阔平坦，雨日较少，适合大规模滩晒。','古代“淮南之盐煎，淮北之盐晒”，淮北以晒盐工艺为主。'],
+    advanced:{formula:'盐田面积 × 蒸发效率 → 原盐产量', note:'生产规模受海岸空间、气候、卤水管理和盐业技术共同影响。', source:'通识参照：《中国经济地理》沿海盐业章节。'},
+    related:['changlu','budai']
+  },
+  {
+    id:'loess', name:'黄土高原', lat:36.0, lon:108.0, cat:'landform', image:'loess',
+    school:['黄土层深厚、土质疏松，垂直节理发育，遇水易崩解。','夏季降水集中且多暴雨，坡面侵蚀强烈，形成千沟万壑地貌。','植被覆盖率低时，水土流失会加剧，泥沙进入黄河。'],
+    advanced:{formula:'侵蚀模数 M = 土壤流失量 /（面积 × 时间）', note:'坡度、降水强度、土壤性质和植被覆盖共同决定侵蚀强弱；梯田、林草和淤地坝是常见治理措施。', source:'通识参照：《地貌学》土壤侵蚀章节。'},
+    related:['wall','tarim']
+  },
+  {
+    id:'karst', name:'桂林喀斯特地貌', lat:25.2, lon:110.3, cat:'landform', image:'karst',
+    school:['石灰岩分布区，受水溶蚀形成峰林、峰丛、溶洞和地下河。','气候湿热、降水充足，化学溶蚀作用较强。','地表径流与地下径流交替，塑造出山水相间的景观。'],
+    advanced:{formula:'CO₂ + H₂O + CaCO₃ ⇌ Ca(HCO₃)₂', note:'水中二氧化碳含量、温度和压力影响溶解平衡；溶蚀与沉积交替形成钟乳石、石笋等景观。', source:'通识参照：《地貌学》喀斯特作用章节。'},
+    related:['everest','amazon']
+  }
+];
+
+const CURRENTS = [
+  {
+    id:'gulf', name:'墨西哥湾暖流', type:'warm', color:'#f87171', lat:35.0, lon:-70.0,
+    path:[[25,-80],[35,-70],[42,-55],[50,-35]],
+    school:['北大西洋西部强大暖流，把低纬热量向高纬输送。','暖流对西欧气候有增温增湿作用，也影响航运与渔场。','它属于北大西洋副热带环流的西部边界流。'],
+    advanced:{formula:'地转流 v = (1 / ρf) · ∂p/∂n', note:'海面倾斜与密度差异形成压强梯度力，科里奥利力与之平衡，维持稳定海流。', source:'通识参照：《海洋学》风生环流与地转流章节。'},
+    related:['northatlantic','labrador']
+  },
+  {
+    id:'northatlantic', name:'北大西洋暖流', type:'warm', color:'#fb923c', lat:58.0, lon:-20.0,
+    path:[[50,-35],[58,-20],[62,-5]],
+    school:['墨西哥湾暖流的延续，向东流向欧洲西北沿岸。','暖流使西欧冬季相对温和，海洋性气候更为明显。','暖流与高纬冷水交汇，也容易形成海雾。'],
+    advanced:{formula:'热量输送：低纬 → 高纬，海流调节沿岸气温', note:'洋流输送的潜热与显热会改变大气下垫面温度，进而影响天气和气候。', source:'通识参照：《气象学与气候学》洋流与气候章节。'},
+    related:['gulf','labrador']
+  },
+  {
+    id:'labrador', name:'拉布拉多寒流', type:'cold', color:'#38bdf8', lat:52.0, lon:-55.0,
+    path:[[60,-65],[52,-55],[45,-50]],
+    school:['从北冰洋和加拿大高纬海域向南流动，水温较低。','寒流与墨西哥湾暖流交汇，形成纽芬兰附近渔场。','冷海水下沉能力较强，也会影响海雾与航运。'],
+    advanced:{formula:'寒暖流交汇 → 营养盐上泛 → 渔场形成', note:'交汇区水温梯度大，海水搅动强，利于浮游生物繁殖。', source:'通识参照：《海洋资源学》渔场形成章节。'},
+    related:['gulf','california']
+  },
+  {
+    id:'california', name:'加利福尼亚寒流', type:'cold', color:'#22d3ee', lat:30.0, lon:-118.0,
+    path:[[40,-125],[30,-118],[20,-115]],
+    school:['沿北美西岸向南流动，属于副热带环流东部寒流。','寒流降温减湿，使沿岸多雾、夏季凉爽，沙漠气候向海岸延伸。','离岸风引发的上升流带来营养盐。'],
+    advanced:{formula:'离岸风 → 表层水离岸 → 深层水补偿上升', note:'上升流把深层营养盐带到表层，促进浮游生物和渔业资源发育。', source:'通识参照：《海洋学》沿岸上升流章节。'},
+    related:['peru','benguela']
+  },
+  {
+    id:'perucurrent', name:'秘鲁寒流', type:'cold', color:'#0ea5e9', lat:-20.0, lon:-75.0,
+    path:[[-10,-80],[-20,-75],[-35,-73]],
+    school:['东南太平洋最重要的寒流之一，沿南美西岸向北流动。','上升补偿流带来丰富营养盐，形成著名渔场。','寒流使沿岸气候干燥，阿塔卡马沙漠延伸至海边。'],
+    advanced:{formula:'上升流强度与离岸风、海流涡度相关', note:'海流异常变化会影响鱼群分布和沿岸生态，厄尔尼诺年尤其明显。', source:'通识参照：《海洋学》厄尔尼诺与上升流章节。'},
+    related:['california','benguela']
+  },
+  {
+    id:'benguela', name:'本格拉寒流', type:'cold', color:'#0891b2', lat:-25.0, lon:10.0,
+    path:[[-15,12],[-25,10],[-35,8]],
+    school:['沿非洲西南岸向北流动，是南大西洋副热带环流的一部分。','寒流降温减湿，沿岸形成干旱荒漠和多雾海岸。','上升流带来营养盐，支撑沿岸渔业。'],
+    advanced:{formula:'寒流 → 近海面空气冷却 → 大气稳定 · 少对流', note:'冷下垫面使近地面空气稳定，对流受抑制，降水减少。', source:'通识参照：《自然地理学》寒流对气候影响章节。'},
+    related:['perucurrent','westaustralia']
+  },
+  {
+    id:'agulhas', name:'厄加勒斯暖流', type:'warm', color:'#f97316', lat:-35.0, lon:25.0,
+    path:[[-25,35],[-35,25],[-40,18]],
+    school:['沿非洲东南岸向南流动，来自印度洋低纬暖水。','暖流增温增湿，对南非东南沿岸气候有明显影响。','它是印度洋西部边界流的重要组成部分。'],
+    advanced:{formula:'西部边界流通常流速快、水量集中', note:'大洋西岸受信风、环流结构和海底地形共同约束，海流往往更强劲。', source:'通识参照：《海洋学》大洋表层环流章节。'},
+    related:['westaustralia','eastaus']
+  },
+  {
+    id:'westaustralia', name:'西澳大利亚寒流', type:'cold', color:'#06b6d4', lat:-30.0, lon:112.0,
+    path:[[-20,110],[-30,112],[-38,115]],
+    school:['沿澳大利亚西岸向北流动，水温较低。','寒流降温减湿，使澳大利亚西部沿岸气候干旱。','沿岸上升流与荒漠景观和渔场资源密切相关。'],
+    advanced:{formula:'大洋东部寒流多与副热带高压、离岸风相伴', note:'高压控制下沉气流干燥，离岸风加强表层水离开海岸。', source:'通识参照：《世界地理》洋流分布章节。'},
+    related:['benguela','eastaus']
+  },
+  {
+    id:'eastaus', name:'东澳大利亚暖流', type:'warm', color:'#fb7185', lat:-30.0, lon:153.0,
+    path:[[-20,155],[-30,153],[-38,150]],
+    school:['沿澳大利亚东岸向南流动，属于南太平洋副热带环流。','暖流增温增湿，使东岸湿润气候更明显。','与沿岸地形配合，影响东部降水和植被分布。'],
+    advanced:{formula:'暖湿气流受地形抬升 → 迎风坡降水', note:'海流提供水汽和热量，地形进一步强化迎风坡降雨。', source:'通识参照：《自然地理学》气候形成因子章节。'},
+    related:['agulhas','westaustralia']
+  },
+  {
+    id:'antarc', name:'南极绕极流', type:'cold', color:'#94a3b8', lat:-60.0, lon:0.0,
+    path:[[-60,-180],[-60,-120],[-60,-60],[-60,0],[-60,60],[-60,120],[-60,180]],
+    school:['环绕南极大陆自西向东流动，是世界上规模最大的洋流之一。','西风驱动海水环绕南极流动，隔离了南极与低纬热量交换。','它连接三大洋，对全球海洋环流和气候有重要意义。'],
+    advanced:{formula:'西风漂流 → 环南极输送 → 全球大洋连通', note:'绕极流通道少岛屿阻挡，西风和海流可以形成连续环流。', source:'通识参照：《海洋学》南极绕极流章节。'},
+    related:['perucurrent','westaustralia']
+  },
+  {
+    id:'kuroshio-current', name:'黑潮暖流', type:'warm', color:'#ef4444', lat:30.0, lon:135.0,
+    path:[[22,122],[28,130],[34,140]],
+    school:['西北太平洋强劲暖流，沿台湾东岸和日本南岸向东北流动。','暖流增温增湿，影响日本气候、渔场和海雾分布。','它是北太平洋副热带环流的西部边界流。'],
+    advanced:{formula:'暖流流速快、路径稳定，能量向高纬输送', note:'黑潮水温、盐度和流速变化会影响邻近海域生态与渔业。', source:'通识参照：《海洋学》西边界流章节。'},
+    related:['gulf','eastaus']
+  },
+  {
+    id:'southeqind', name:'南印度洋赤道暖流', type:'warm', color:'#fbbf24', lat:-15.0, lon:85.0,
+    path:[[-15,70],[-15,85],[-15,100]],
+    school:['受东南信风驱动，在南印度洋低纬自东向西流动。','暖流把低纬热量和水汽输送到沿岸岛屿与大陆。','它与南赤道暖流、马达加斯加暖流和西风漂流构成南印度洋环流。'],
+    advanced:{formula:'信风驱动表层海水 → 形成风海流', note:'海流方向受盛行风、地转偏向力和海陆轮廓共同约束。', source:'通识参照：《海洋学》信风与风海流章节。'},
+    related:['agulhas','antarc']
   }
 ];
 
@@ -257,7 +414,8 @@ const intro = document.getElementById('intro');
 const startBtn = document.getElementById('startBtn');
 
 let scene, camera, renderer, controls, earth, markerGroup, atmosphereMesh, starField;
-let markers = [];
+let placeMarkers = [];
+let currentObjects = [];
 let selectedId = null;
 let activeLayer = 'surface';
 let pointerDown = {x:0,y:0};
@@ -266,9 +424,10 @@ const pointer = new THREE.Vector2();
 const R = 1.3;
 
 const LAYERS = {
-  surface:{radius:4.75, cats:['landform','human','plate','hydro','atmosphere','underground']},
+  surface:{radius:4.75, cats:['landform','human','plate','salt']},
   atmosphere:{radius:6.3, cats:['atmosphere']},
   hydro:{radius:5.35, cats:['hydro']},
+  current:{radius:5.8, cats:['current']},
   crust:{radius:3.1, cats:['plate','underground']}
 };
 
@@ -327,7 +486,9 @@ function init(){
   markerGroup = new THREE.Group();
   scene.add(markerGroup);
   buildMarkers();
+  buildCurrents();
   buildLegend();
+  refreshMarkers();
   bindEvents();
   animate();
 }
@@ -359,7 +520,28 @@ function buildMarkers(){
     );
     ring.position.copy(mesh.position);
     markerGroup.add(mesh,ring);
-    markers.push({place,mesh,ring});
+    placeMarkers.push({place,mesh,ring});
+  });
+}
+
+function buildCurrents(){
+  CURRENTS.forEach(cur=>{
+    const pts = cur.path.map(([lat,lon])=>latLonToVec3(lat,lon,R+0.025));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tubeGeo = new THREE.TubeGeometry(curve,48,.012,8,false);
+    const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(cur.color), transparent:true, opacity:.85});
+    const tube = new THREE.Mesh(tubeGeo,mat);
+    const hitGeo = new THREE.TubeGeometry(curve,24,.045,8,false);
+    const hit = new THREE.Mesh(hitGeo,new THREE.MeshBasicMaterial({visible:false}));
+    hit.userData.current = cur;
+    const end = curve.getPoint(1);
+    const tan = curve.getTangent(1).normalize();
+    const head = new THREE.Mesh(new THREE.ConeGeometry(.045,.13,16), mat.clone());
+    head.position.copy(end).add(tan.clone().multiplyScalar(.05));
+    head.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), tan);
+    head.userData.current = cur;
+    markerGroup.add(tube,hit,head);
+    currentObjects.push({cur,tube,hit,head});
   });
 }
 
@@ -367,33 +549,53 @@ function buildLegend(){
   legend.innerHTML = Object.entries(CATEGORIES).map(([k,v])=>`<span><i class="dot" style="background:${v.color}"></i>${v.label}</span>`).join('');
 }
 
-function visiblePlaces(){
+function allVisibleItems(){
   const q = search.value.trim().toLowerCase();
-  return PLACES.filter(p=>{
+  const places = PLACES.filter(p=>{
     const layerOk = LAYERS[activeLayer].cats.includes(p.cat);
     const qOk = !q || [p.name,CATEGORIES[p.cat].label,...(p.school||[])].join(' ').toLowerCase().includes(q);
     return layerOk && qOk;
   });
+  const currents = CURRENTS.filter(c=>{
+    const layerOk = activeLayer === 'current' || activeLayer === 'hydro';
+    const qOk = !q || [c.name,c.type,...(c.school||[])].join(' ').toLowerCase().includes(q);
+    return layerOk && qOk;
+  });
+  return {places,currents};
 }
 
 function refreshMarkers(){
-  const list = visiblePlaces();
-  const ids = new Set(list.map(p=>p.id));
-  markers.forEach(m=>{
-    const on = ids.has(m.place.id);
+  const {places,currents} = allVisibleItems();
+  const placeIds = new Set(places.map(p=>p.id));
+  const currentIds = new Set(currents.map(c=>c.id));
+  placeMarkers.forEach(m=>{
+    const on = placeIds.has(m.place.id);
     m.mesh.visible = on;
     m.ring.visible = on;
-    const target = on ? 1 : .25;
-    m.mesh.material.opacity = target;
+    m.mesh.material.opacity = on ? 1 : .25;
     m.ring.material.opacity = on ? .35 : .08;
   });
-  count.textContent = `当前展示 ${list.length} 个知识点点位`;
+  currentObjects.forEach(o=>{
+    const on = currentIds.has(o.cur.id);
+    o.tube.visible = on;
+    o.hit.visible = on;
+    o.head.visible = on;
+  });
+  count.textContent = `当前展示 ${places.length} 个点位、${currents.length} 条洋流`;
+}
+
+function relatedButtons(related, type){
+  const list = (related||[]).map(id=>{
+    const obj = type==='current' ? CURRENTS.find(x=>x.id===id) : PLACES.find(x=>x.id===id);
+    return obj;
+  }).filter(Boolean);
+  if(!list.length) return '';
+  return `<div class="related">${list.map(r=>`<button data-id="${r.id}" data-type="${type}">${r.name}</button>`).join('')}</div>`;
 }
 
 function openPlace(place){
   selectedId = place.id;
   const cat = CATEGORIES[place.cat];
-  const related = (place.related||[]).map(id=>PLACES.find(p=>p.id===id)).filter(Boolean);
   detail.classList.add('open');
   detail.innerHTML = `
     <button class="close" id="closeDetail" aria-label="关闭">×</button>
@@ -403,20 +605,67 @@ function openPlace(place){
     </div>
     <h2>${place.name}</h2>
     <div class="coord">${cat.label} · 点击其他光点可切换知识点</div>
+    <div class="img-wrap"><img class="spot-img" src="assets/geo/${place.image||'ocean'}.jpg" alt="${place.name}实景图" onerror="this.style.display='none'"></div>
+    <div class="img-caption">实景参考图 · 用于辅助理解地貌与人文景观</div>
     <div class="tabs">
       <button class="tab active" data-panel="school">中学要点</button>
-      <button class="tab" data-panel="advanced">拓展公式</button>
+      <button class="tab" data-panel="advanced">大学拓展</button>
     </div>
     <section class="panel active" id="panel-school">
       <ul>${place.school.map(x=>`<li>${x}</li>`).join('')}</ul>
     </section>
     <section class="panel" id="panel-advanced">
-      <div class="formula"><div class="label">大学拓展 · 跨学科公式</div><code>${place.advanced.formula}</code></div>
+      <div class="formula"><div class="label">大学通识拓展 · 跨学科公式</div><code>${place.advanced.formula}</code></div>
       <p class="advanced-note">${place.advanced.note}</p>
+      <div class="source">${place.advanced.source}</div>
     </section>
-    ${related.length?`<div class="related">${related.map(r=>`<button data-id="${r.id}">${r.name}</button>`).join('')}</div>`:''}
+    ${relatedButtons(place.related,'place')}
   `;
   detail.scrollTop = 0;
+  bindDetail();
+}
+
+function openCurrent(cur){
+  selectedId = cur.id;
+  const typeLabel = cur.type === 'warm' ? '暖流' : '寒流';
+  const typeClass = cur.type === 'warm' ? 'warm' : 'cold';
+  detail.classList.add('open');
+  detail.innerHTML = `
+    <button class="close" id="closeDetail" aria-label="关闭">×</button>
+    <div class="meta">
+      <span class="badge cat" style="border-color:${cur.color}55;color:${cur.color}">洋流</span>
+      <span class="badge ${typeClass}">${typeLabel}</span>
+      <span class="badge">${cur.lat.toFixed(1)}° / ${cur.lon.toFixed(1)}°</span>
+    </div>
+    <h2>${cur.name}</h2>
+    <div class="coord">表层洋流 · 点击箭头可查看对应海流</div>
+    <div class="img-wrap"><img class="spot-img" src="assets/geo/ocean.jpg" alt="海洋实景参考图" onerror="this.style.display='none'"></div>
+    <div class="img-caption">海洋实景参考图 · 箭头表示表层海流大致走向</div>
+    <div class="tabs">
+      <button class="tab active" data-panel="school">中学要点</button>
+      <button class="tab" data-panel="advanced">大学拓展</button>
+    </div>
+    <section class="panel active" id="panel-school">
+      <ul>${cur.school.map(x=>`<li>${x}</li>`).join('')}</ul>
+    </section>
+    <section class="panel" id="panel-advanced">
+      <div class="formula"><div class="label">大学通识拓展 · 海洋与物理公式</div><code>${cur.advanced.formula}</code></div>
+      <p class="advanced-note">${cur.advanced.note}</p>
+      <div class="source">${cur.advanced.source}</div>
+    </section>
+    ${relatedButtons(cur.related,'current')}
+  `;
+  detail.scrollTop = 0;
+  bindDetail();
+}
+
+function closeDetail(){
+  selectedId = null;
+  detail.classList.remove('open');
+  detail.innerHTML = '';
+}
+
+function bindDetail(){
   document.getElementById('closeDetail').onclick = closeDetail;
   detail.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     detail.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -425,15 +674,15 @@ function openPlace(place){
     detail.querySelector('#panel-'+t.dataset.panel).classList.add('active');
   });
   detail.querySelectorAll('.related button').forEach(b=>b.onclick=()=>{
-    const p = PLACES.find(x=>x.id===b.dataset.id);
-    if(p) openPlace(p);
+    const id = b.dataset.id;
+    if(b.dataset.type === 'current'){
+      const c = CURRENTS.find(x=>x.id===id);
+      if(c) openCurrent(c);
+    }else{
+      const p = PLACES.find(x=>x.id===id);
+      if(p) openPlace(p);
+    }
   });
-}
-
-function closeDetail(){
-  selectedId = null;
-  detail.classList.remove('open');
-  detail.innerHTML = '';
 }
 
 function bindEvents(){
@@ -458,10 +707,18 @@ function onPick(e){
   pointer.x = (e.clientX / innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer,camera);
-  const meshes = markers.filter(m=>m.mesh.visible).map(m=>m.mesh);
-  const hits = raycaster.intersectObjects(meshes,false);
-  if(hits.length){
-    const place = hits[0].object.userData.place;
+  const placeMeshes = placeMarkers.filter(m=>m.mesh.visible).map(m=>m.mesh);
+  const currentHits = currentObjects.filter(o=>o.hit.visible).flatMap(o=>[o.hit,o.head]);
+  const placeHits = raycaster.intersectObjects(placeMeshes,false);
+  const currentHit = raycaster.intersectObjects(currentHits,false);
+  if(currentHit.length){
+    const cur = currentHit[0].object.userData.current;
+    openCurrent(cur);
+    controls.autoRotate = false;
+    return;
+  }
+  if(placeHits.length){
+    const place = placeHits[0].object.userData.place;
     openPlace(place);
     controls.autoRotate = false;
   }
@@ -483,7 +740,7 @@ function animate(){
     const dir = camera.position.clone().normalize();
     camera.position.lerp(dir.multiplyScalar(target), .045);
   }
-  markers.forEach((m,i)=>{
+  placeMarkers.forEach((m,i)=>{
     const pulse = 1 + Math.sin(performance.now()/420 + i*.7)*.16;
     m.ring.scale.setScalar(pulse);
   });
@@ -492,7 +749,7 @@ function animate(){
   renderer.render(scene,camera);
 }
 
-window.__geo = { PLACES, openPlace };
+window.__geo = { PLACES, CURRENTS, openPlace, openCurrent };
 refreshMarkers();
 init();
 if (location.search.includes('skipintro')) {
