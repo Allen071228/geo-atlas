@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>寰球星图 · 3D 地理知识点地球</title>
-<meta name="description" content="可旋转、可点击的 3D 地理知识点地球，覆盖地貌、板块、水文、大气、盐场、人文与洋流。">
+<title>寰球星图 · 高中地理知识点地球</title>
+<meta name="description" content="可旋转、可点击的 3D 地理知识点地球：自然地理、人文地理、区域地理、国家安全四大板块，附独立的大气分层剖面视图。">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap">
 <style>
 :root{
   --bg:#07111f; --bg2:#0b1728; --panel:rgba(10,24,40,.82); --panel2:rgba(16,35,55,.94);
   --line:rgba(148,197,255,.18); --text:#eaf3ff; --muted:#9db4c9; --gold:#f4d38a;
-  --sky:#7dd3fc; --green:#a3e635; --pink:#f472b6; --amber:#f59e0b; --violet:#c084fc; --cyan:#38bdf8; --yellow:#facc15;
+  --sky:#38bdf8; --green:#a3e635; --pink:#f472b6; --amber:#f59e0b; --violet:#c084fc; --cyan:#22d3ee;
   --radius:22px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -19,22 +19,30 @@ body{background:radial-gradient(circle at 65% 35%,#15324d 0%,#0a1828 38%,#050c16
 #stage{position:fixed;inset:0}
 canvas{display:block}
 
-.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;padding:18px 22px;pointer-events:none}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;padding:16px 22px;pointer-events:none}
 .brand{pointer-events:auto}
 .brand .kicker{font-size:11px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
-.brand h1{font-family:"Noto Serif SC",serif;font-size:26px;letter-spacing:.12em;font-weight:900;margin-top:2px}
+.brand h1{font-family:"Noto Serif SC",serif;font-size:24px;letter-spacing:.12em;font-weight:900;margin-top:2px}
 .brand h1 span{color:var(--gold)}
 .top-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto;justify-content:flex-end}
 .chip{border:1px solid var(--line);background:rgba(9,22,36,.55);color:var(--muted);border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer;backdrop-filter:blur(12px);transition:.2s}
 .chip:hover{color:var(--text);border-color:rgba(125,211,252,.45)}
 .chip.active{background:linear-gradient(135deg,rgba(125,211,252,.22),rgba(192,132,252,.18));color:var(--text);border-color:rgba(125,211,252,.45)}
 
-.side{position:fixed;right:22px;top:96px;bottom:28px;width:min(410px,calc(100vw - 36px));z-index:25;display:flex;flex-direction:column;gap:12px}
+.side{position:fixed;right:22px;top:92px;bottom:28px;width:min(400px,calc(100vw - 36px));z-index:25;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px);box-shadow:0 18px 60px rgba(0,0,0,.35)}
 .search-wrap{padding:14px 16px}
 .search-wrap input{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);border-radius:14px;padding:11px 13px;font-size:14px;outline:none}
 .search-wrap input::placeholder{color:var(--muted)}
 .search-wrap .count{margin-top:9px;font-size:12px;color:var(--muted)}
+
+.tree{padding:12px 14px;max-height:30vh;overflow:auto}
+.tree .top{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:8px 0 6px}
+.tree .sub{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;cursor:pointer;font-size:13.5px;color:#d8e7f5}
+.tree .sub:hover{background:rgba(255,255,255,.05)}
+.tree .sub.active{background:rgba(125,211,252,.14)}
+.tree .sub .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.tree .sub .n{margin-left:auto;font-size:11px;color:var(--muted)}
 
 .detail{flex:1;overflow:auto;padding:22px;display:none;position:relative}
 .detail.open{display:block}
@@ -42,7 +50,8 @@ canvas{display:block}
 .detail .meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
 .badge{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted)}
 .badge.cat{color:var(--text)}
-.detail h2{font-family:"Noto Serif SC",serif;font-size:28px;letter-spacing:.04em;margin-bottom:4px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:6px}
+.detail h2{font-family:"Noto Serif SC",serif;font-size:26px;letter-spacing:.04em;margin-bottom:4px}
 .coord{color:var(--muted);font-size:13px}
 .img-wrap{height:190px;border-radius:18px;overflow:hidden;margin:14px 0 8px;background:linear-gradient(135deg,#123047,#0b1b2c);border:1px solid var(--line)}
 .spot-img{width:100%;height:100%;object-fit:cover;display:block}
@@ -57,7 +66,7 @@ canvas{display:block}
 .panel li::before{content:"";position:absolute;left:0;top:12px;width:7px;height:7px;border-radius:50%;background:var(--sky)}
 .formula{margin:18px 0 10px;padding:15px 16px;border:1px solid rgba(244,211,138,.28);background:linear-gradient(135deg,rgba(244,211,138,.1),rgba(244,114,182,.07));border-radius:18px}
 .formula .label{font-size:11px;letter-spacing:.2em;color:var(--gold);margin-bottom:8px}
-.formula code{font-size:17px;color:#fff;font-family:"Cambria Math","Times New Roman",serif}
+.formula code{font-size:16px;color:#fff;font-family:"Cambria Math","Times New Roman",serif}
 .advanced-note{color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px}
 .source{margin-top:12px;padding:10px 12px;border-left:3px solid var(--gold);color:var(--muted);font-size:12px;line-height:1.7;background:rgba(255,255,255,.03)}
 .related{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
@@ -77,17 +86,45 @@ canvas{display:block}
 .legend span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 
+/* ===== 大气分层视图 ===== */
+#view-atmos{position:fixed;inset:0;z-index:18;display:none;overflow:auto;background:linear-gradient(180deg,#0a1626 0%,#07111f 60%,#050c16 100%)}
+#view-atmos.open{display:block}
+.atmos-wrap{max-width:760px;margin:0 auto;padding:96px 22px 60px}
+.atmos-title{text-align:center;margin-bottom:8px}
+.atmos-title .eyebrow{font-size:12px;letter-spacing:.3em;color:var(--gold)}
+.atmos-title h2{font-family:"Noto Serif SC",serif;font-size:30px;letter-spacing:.1em;margin:10px 0 6px}
+.atmos-title p{color:var(--muted);font-size:13.5px;line-height:1.8}
+.sun-band{position:relative;height:150px;margin:26px 0 0;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#fde68a 0%,#fbbf24 45%,#0b1728 100%)}
+.sun-band .rays{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:flex-end;padding:0 24px}
+.ray{width:3px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(251,191,36,0));height:110px;border-radius:3px}
+.sun-band .label{position:absolute;left:16px;top:12px;font-size:12px;letter-spacing:.2em;color:#7c3a00}
+.layer-card{position:relative;margin:18px 0;padding:24px 26px;border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(16px)}
+.layer-card .alt{font-size:12px;color:var(--gold);letter-spacing:.16em;margin-bottom:8px}
+.layer-card h3{font-family:"Noto Serif SC",serif;font-size:21px;margin-bottom:8px}
+.layer-card p{color:#d8e7f5;line-height:1.8;font-size:14px}
+.layer-card ul{list-style:none;margin-top:10px;display:grid;gap:8px}
+.layer-card li{color:var(--muted);line-height:1.7;font-size:13.5px;padding-left:16px;position:relative}
+.layer-card li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--sky)}
+.layer-card .scene{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.scene .tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--text)}
+.ground-band{height:120px;margin-top:18px;border-radius:22px;background:linear-gradient(180deg,#1f3d2a 0%,#14291d 60%,#0d1a12 100%);border:1px solid var(--line);position:relative;overflow:hidden}
+.ground-band .label{position:absolute;left:16px;bottom:12px;font-size:13px;color:#d9f2dd}
+.atmos-nav{position:fixed;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:22}
+.atmos-nav button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(9,22,36,.7);color:var(--text);font-size:18px;cursor:pointer}
+.atmos-nav button:hover{border-color:rgba(125,211,252,.5)}
+
 @media (max-width:760px){
-  .topbar{padding:14px 14px;gap:8px}
-  .brand h1{font-size:20px}
+  .topbar{padding:12px 14px;gap:8px}
+  .brand h1{font-size:19px}
   .top-actions{gap:6px;max-width:62vw}
   .chip{padding:7px 10px;font-size:12px}
-  .side{left:14px;right:14px;top:auto;bottom:14px;width:auto;max-height:56vh}
+  .side{left:14px;right:14px;top:auto;bottom:14px;width:auto;max-height:58vh}
   .detail{padding:18px}
-  .detail h2{font-size:23px}
+  .detail h2{font-size:22px}
   .img-wrap{height:150px}
   .legend{display:none}
   .hint{left:16px;bottom:18px;font-size:12px}
+  .tree{max-height:22vh}
 }
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
@@ -100,31 +137,102 @@ canvas{display:block}
     <div class="kicker">Geography Atlas · 3D Interactive Globe</div>
     <h1>寰球<span>星图</span></h1>
   </div>
-  <nav class="top-actions" id="layerNav">
-    <button class="chip active" data-layer="surface">地表</button>
-    <button class="chip" data-layer="atmosphere">大气</button>
-    <button class="chip" data-layer="hydro">水文</button>
-    <button class="chip" data-layer="current">洋流</button>
-    <button class="chip" data-layer="crust">地层</button>
+  <nav class="top-actions" id="viewNav">
+    <button class="chip active" data-view="globe">地球视图</button>
+    <button class="chip" data-view="atmos">大气分层</button>
   </nav>
 </header>
 
-<aside class="side">
+<aside class="side" id="sidePanel">
   <div class="card search-wrap">
-    <input id="search" type="search" placeholder="搜索地形、洋流、盐场、城市、盆地……">
+    <input id="search" type="search" placeholder="搜索地形、洋流、天气、农业、工业、城市……">
     <div class="count" id="count"></div>
   </div>
+  <div class="card tree" id="tree"></div>
   <section class="card detail" id="detail" aria-live="polite"></section>
 </aside>
 
 <div class="legend" id="legend"></div>
-<div class="hint"><b>拖动</b>旋转地球 · <b>滚轮 / 双指</b>缩放 · <b>点击光点或洋流箭头</b>查看知识点</div>
+<div class="hint" id="hint"><b>拖动</b>旋转地球 · <b>滚轮 / 双指</b>缩放 · <b>点击光点或洋流箭头</b>查看知识点</div>
+
+<!-- ===== 大气分层视图（独立二维剖面） ===== -->
+<div id="view-atmos">
+  <div class="atmos-wrap">
+    <div class="atmos-title">
+      <div class="eyebrow">ATMOSPHERE LAYERS</div>
+      <h2>大气分层剖面</h2>
+      <p>这一页把“大气结构”从 3D 地球里单独拆出：自上而下依次是高层大气、平流层、对流层，再到地面。天气现象（锋面、台风、龙卷风等）留在地球视图上，这里只讲分层、成分与受热过程。</p>
+    </div>
+    <div class="sun-band">
+      <div class="label">太阳短波辐射（紫外线 · 可见光 · 红外线）</div>
+      <div class="rays">
+        <div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div>
+        <div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div>
+      </div>
+    </div>
+    <div class="layer-card" data-layer="high">
+      <div class="alt">高度 约 80–500 千米以上</div>
+      <h3>高层大气</h3>
+      <p>空气极其稀薄，温度先降后升；其中的电离层能反射无线电短波，保障远距离通信。</p>
+      <ul>
+        <li>人造卫星、空间站、气象卫星主要运行在这一层及其之上</li>
+        <li>极光多出现于高层大气的高纬地区</li>
+        <li>流星在进入高层大气时开始烧蚀发光</li>
+      </ul>
+      <div class="scene"><span class="tag">电离层</span><span class="tag">人造卫星</span><span class="tag">空间站</span><span class="tag">极光</span><span class="tag">流星</span></div>
+    </div>
+    <div class="layer-card" data-layer="strato">
+      <div class="alt">高度 约 12–50 千米</div>
+      <h3>平流层</h3>
+      <p>气流以水平运动为主，平稳少变；臭氧层集中分布在这里，吸收太阳紫外线，是地球生命的保护层。</p>
+      <ul>
+        <li>气温随高度升高而升高（臭氧吸热）</li>
+        <li>云雨天气几乎不出现，能见度好</li>
+        <li>民航客机多在平流层底部飞行，以获得平稳航程</li>
+      </ul>
+      <div class="scene"><span class="tag">臭氧层</span><span class="tag">民航飞机</span><span class="tag">水平气流</span><span class="tag">紫外线吸收</span></div>
+    </div>
+    <div class="layer-card" data-layer="tropo">
+      <div class="alt">高度 约 0–12 千米（低纬更高，高纬更低）</div>
+      <h3>对流层</h3>
+      <p>紧贴地面，集中了几乎全部水汽和杂质；空气对流旺盛，云、雨、雪、雾、雷电等天气现象都发生在这一层。</p>
+      <ul>
+        <li>气温随高度升高而降低，每上升 100 米约下降 0.6℃</li>
+        <li>纬度越低、夏季越强，对流越旺盛</li>
+        <li>人类活动与绝大多数生物都生活在这一层之下</li>
+      </ul>
+      <div class="scene"><span class="tag">云雨雪</span><span class="tag">雷电</span><span class="tag">对流运动</span><span class="tag">水汽杂质</span></div>
+    </div>
+    <div class="ground-band">
+      <div class="label">地面（陆地 · 海洋）：下垫面，吸收太阳辐射后以地面长波辐射向上加热大气</div>
+    </div>
+    <div class="layer-card" data-layer="heat">
+      <div class="alt">大气受热过程</div>
+      <h3>地面是近地面大气主要的直接热源</h3>
+      <p>太阳短波辐射穿过大气时被削弱，到达地面使地面增温；地面以长波辐射把热量传给大气，大气再以大气逆辐射把部分热量还给地面，形成保温作用。</p>
+      <ul>
+        <li>削弱作用：吸收（臭氧吸紫外线、水汽二氧化碳吸红外线）、反射（云层）、散射（尘埃）</li>
+        <li>保温作用：大气逆辐射越强，夜间降温越慢；晴朗夜晚逆辐射弱，易出现霜冻</li>
+        <li>全球变暖：二氧化碳等温室气体增多，吸收地面长波辐射增强，逆辐射增强</li>
+      </ul>
+    </div>
+    <div class="layer-card" data-layer="comp">
+      <div class="alt">大气组成</div>
+      <h3>干洁空气 · 水汽 · 杂质</h3>
+      <p>干洁空气中氮约占 78%、氧约占 21%；二氧化碳是光合作用原料也是重要温室气体；臭氧保护生命；水汽和杂质是成云致雨的必要条件。</p>
+    </div>
+  </div>
+  <div class="atmos-nav">
+    <button id="atmosUp" aria-label="向上">↑</button>
+    <button id="atmosDown" aria-label="向下">↓</button>
+  </div>
+</div>
 
 <div class="intro" id="intro">
   <div class="intro-box">
     <div class="eyebrow">From Surface to Atmosphere</div>
     <h2>寰球星图</h2>
-    <p>从高原裂谷到大气环流，从盐田沉积到城市区位，再到环绕大洋的洋流箭头。拖动这颗 3D 地球，点击发光点位，查看中学地理要点与大学通识拓展。</p>
+    <p>自然、人文、区域、国家安全四大板块按知识点落在这颗 3D 地球上；大气分层单独做成了一页二维剖面。拖动地球，点击发光点位，查看中学要点与大学通识拓展。</p>
     <button class="cta" id="startBtn">点亮地球 ✦</button>
   </div>
 </div>
@@ -136,273 +244,466 @@ canvas{display:block}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const CATEGORIES = {
-  landform: {label:'地貌', color:'#7dd3fc'},
-  plate: {label:'板块', color:'#f59e0b'},
-  hydro: {label:'水文', color:'#38bdf8'},
-  atmosphere: {label:'大气', color:'#c084fc'},
-  human: {label:'人文', color:'#f472b6'},
-  underground: {label:'地下', color:'#a3e635'},
-  salt: {label:'盐场', color:'#facc15'},
-  current: {label:'洋流', color:'#22d3ee'}
+/* ===== 分类树 ===== */
+const TOP = {
+  nature:   {label:'自然地理', color:'#38bdf8'},
+  human:    {label:'人文地理', color:'#f472b6'},
+  region:   {label:'区域地理', color:'#a3e635'},
+  security: {label:'国家安全', color:'#facc15'}
+};
+const SUBS = {
+  landform:  {label:'地貌与板块', top:'nature'},
+  hydro:     {label:'水文与水系', top:'nature'},
+  weather:   {label:'气象与天气', top:'nature'},
+  veg:       {label:'植被与土壤', top:'nature'},
+  earth:     {label:'地球运动与地图', top:'nature'},
+  population:{label:'人口与城市', top:'human'},
+  agri:      {label:'农业', top:'human'},
+  industry:  {label:'工业', top:'human'},
+  transport: {label:'交通商业', top:'human'},
+  china:     {label:'中国地理', top:'region'},
+  world:     {label:'世界地理', top:'region'},
+  resource:  {label:'资源与能源', top:'security'},
+  ecology:   {label:'生态保护', top:'security'},
+  ocean:     {label:'海洋权益', top:'security'}
 };
 
 const PLACES = [
-  {
-    id:'tibet', name:'青藏高原', lat:34.8, lon:88.5, cat:'plate', image:'tibet',
-    school:['亚欧板块与印度洋板块碰撞挤压，地壳不断抬升，形成世界最高高原。','平均海拔高，气温低，冰川与冻土广布，是多条大江大河的源头。','高原地形会影响周边气流运动，形成独特的高原气候与垂直差异。'],
-    advanced:{formula:'Δh = h₂ − h₁', note:'海拔是某地高出海平面的高度；相对高度表示两地海拔差。高原近地面受热后可产生局地热力上升气流，增强局部对流。', source:'通识参照：《自然地理学》地形与地貌章节。'},
-    related:['everest','andes','tarim']
-  },
-  {
-    id:'everest', name:'珠穆朗玛峰', lat:27.99, lon:86.92, cat:'landform', image:'everest',
-    school:['喜马拉雅山脉主峰，位于中国与尼泊尔边境，是世界最高峰。','板块持续挤压使山脉缓慢抬升，山峰形态受冰川、风化和坡面侵蚀共同塑造。','山地垂直自然带随海拔升高而变化，植物、气候和景观分层明显。'],
-    advanced:{formula:'α = arctan(h / d)', note:'坡度由垂直高差 h 与水平距离 d 决定；坡度越陡，坡面物质越容易失稳，侵蚀与滑坡风险也越高。', source:'通识参照：《地貌学》坡度与坡面侵蚀章节。'},
-    related:['tibet','andes','karst']
-  },
-  {
-    id:'andes', name:'安第斯山脉', lat:-31.5, lon:-70.2, cat:'plate', image:'andes',
-    school:['美洲板块与南极洲板块挤压形成，呈南北走向纵贯南美西部。','山脉阻挡西风，迎风坡形成地形雨，背风坡气流下沉，气候偏干旱。','西侧海岸陡峭，东坡向着亚马孙平原缓缓降低。'],
-    advanced:{formula:'T_z = T₀ − Γ z', note:'Γ 为气温垂直递减率；气流抬升冷却成云致雨，越过山脊后下沉增温、空气变干，可形成焚风。', source:'通识参照：《气象学与气候学》地形雨与焚风章节。'},
-    related:['tibet','mariana','peru']
-  },
-  {
-    id:'rift', name:'东非大裂谷', lat:-1.5, lon:36.5, cat:'underground', image:'rift',
-    school:['板块张裂拉伸形成的巨型断裂带，被称为“地球表面最大的伤疤”。','中间地块下沉，两侧抬升，沿线多湖泊、火山和断层。','未来若继续张裂，海水可能沿裂谷进入，形成新的海洋。'],
-    advanced:{formula:'ε̇ = du / dx', note:'张应变率描述相邻地块分离速度；拉张作用使地壳变薄并产生裂隙，地幔物质上涌冷却，推动两侧板块分离。', source:'通识参照：《自然地理学》板块构造章节。'},
-    related:['iceland','mariana']
-  },
-  {
-    id:'mariana', name:'马里亚纳海沟', lat:18.2, lon:142.2, cat:'underground', image:'mariana',
-    school:['大洋板块俯冲到大陆板块之下，形成地球上最深的海沟。','俯冲带地震、火山活动集中，是板块消亡边界的典型代表。','海沟深处压力巨大，环境黑暗寒冷，生物具有特殊适应性。'],
-    advanced:{formula:'p = p₀ + ρ g h', note:'静水压力随深度 h 近似线性增大；ρ 为海水密度，g 为重力加速度，p₀ 为海面压力。', source:'通识参照：《海洋地质学》俯冲带与静水压力章节。'},
-    related:['andes','rift','iceland']
-  },
-  {
-    id:'greatlakes', name:'北美五大湖', lat:45.0, lon:-83.0, cat:'hydro', image:'greatlakes',
-    school:['冰川侵蚀形成洼地，积水后构成世界最大淡水湖群之一。','湖泊可以调节河流径流，稳定周边气温，并提供航运、供水和渔业资源。','冰期过后，冰川消退留下大量湖盆与冰碛地貌。'],
-    advanced:{formula:'径流系数 α = R / P', note:'R 为流域径流深度，P 为降水量；差值代表蒸发、下渗、截留和人类取用等消耗。', source:'通识参照：《水文学》径流形成章节。'},
-    related:['amazon','congo']
-  },
-  {
-    id:'amazon', name:'亚马孙平原', lat:-3.2, lon:-62.0, cat:'hydro', image:'amazon',
-    school:['地处赤道附近，全年高温多雨，形成世界最大的热带雨林区。','亚马孙河流量巨大、支流众多，流域覆盖广阔平原。','雨林通过光合作用、蒸腾和碳汇调节区域气候与全球碳氧平衡。'],
-    advanced:{formula:'P = Q + E + ΔS', note:'水量平衡中，降水 P 等于径流 Q、蒸发 E 与蓄水量变化 ΔS 之和；平原地形使水流缓慢，河道蜿蜒，湿地广布。', source:'通识参照：《水文学》水量平衡章节。'},
-    related:['congo','greatlakes']
-  },
-  {
-    id:'congo', name:'刚果盆地', lat:-1.2, lon:23.5, cat:'atmosphere', image:'congo',
-    school:['四周高、中部低的封闭盆地，热带雨林气候全年湿热。','盆地内河流汇聚，形成稠密水系，水能与生物资源丰富。','地形使气流在盆地内汇聚，多云雨和雾。'],
-    advanced:{formula:'河网密度 D = L / A', note:'L 为流域内河道总长度，A 为流域面积；降水充足、坡度适中且岩层不易透水时，支流更容易发育。', source:'通识参照：《地貌学》水系发育章节。'},
-    related:['amazon','sahara']
-  },
-  {
-    id:'sahara', name:'撒哈拉沙漠', lat:23.5, lon:9.0, cat:'atmosphere', image:'sahara',
-    school:['受副热带高压和干燥信风影响，全年干旱少雨，昼夜温差大。','地表以荒漠、戈壁和沙丘为主，绿洲依靠地下水或水源地存在。','周边居民活动与水源分布关系密切。'],
-    advanced:{formula:'Rₙ = (1 − α)S + L↓ − L↑', note:'Rₙ 为净辐射，α 为地表反射率；干燥沙面反射率高，夜间长波辐射散失快，降温明显。', source:'通识参照：《气象学与气候学》辐射平衡章节。'},
-    related:['tarim','deadsea']
-  },
-  {
-    id:'deadsea', name:'死海', lat:31.5, lon:35.5, cat:'hydro', image:'deadsea',
-    school:['位于西亚低洼地带，湖面是陆地最低点之一。','气候炎热干燥，蒸发旺盛，湖水盐度极高，浮力大。','周边断裂发育，属于板块边界附近的下沉洼地。'],
-    advanced:{formula:'浮力 F = ρ g V', note:'盐度高使水体密度 ρ 增大，相同体积 V 排开液体产生的浮力更强，人更容易浮在水面。', source:'通识参照：《水文学》湖泊盐度与浮力章节。'},
-    related:['sahara','rift','uyuni']
-  },
-  {
-    id:'ganges', name:'恒河三角洲', lat:23.4, lon:90.5, cat:'human', image:'ganges',
-    school:['河流携带泥沙在河口沉积，形成地势低平的三角洲。','河网密布，土壤肥沃，灌溉水源充足，农业和人口高度密集。','季风洪水与风暴潮对聚落和交通有明显影响。'],
-    advanced:{formula:'人口密度 D = P / A', note:'P 为人口数量，A 为区域面积；平坦肥沃、水源充足的区域往往能承载更高人口密度。', source:'通识参照：《经济地理学》人口分布章节。'},
-    related:['yangtze','amazon']
-  },
-  {
-    id:'artesian', name:'大自流盆地', lat:-25.5, lon:138.5, cat:'underground', image:'artesian',
-    school:['澳大利亚中部大型盆地，埋藏丰富的承压地下水。','岩层倾斜且上下有隔水层，地下水在压力作用下可沿井自动流出。','地下水常用于牧业供水，过度开采会影响水位和生态。'],
-    advanced:{formula:'承压水水头 H > 地面高程时可自流', note:'含水层被隔水层夹住，地下水承受压力；井位、水位和地质构造共同决定能否自流。', source:'通识参照：《水文地质学》承压水章节。'},
-    related:['tarim','rift']
-  },
-  {
-    id:'iceland', name:'冰岛', lat:65.0, lon:-18.6, cat:'plate', image:'iceland',
-    school:['位于大西洋洋中脊，板块张裂使火山、温泉和冰川并存。','新生洋壳在这里形成，地热资源丰富。','岛屿景观由火山岩、冰蚀地貌和海岸侵蚀共同塑造。'],
-    advanced:{formula:'洋中脊：地幔上涌 → 冷却成玄武岩 → 板块向两侧移动', note:'洋中脊是海底山脉，也是新洋壳生成处；张裂作用让地壳不断更新。', source:'通识参照：《地球科学概论》海底扩张章节。'},
-    related:['rift','mariana']
-  },
-  {
-    id:'peru', name:'秘鲁寒流', lat:-14.5, lon:-75.5, cat:'hydro', image:'ocean',
-    school:['沿南美西岸自南向北流动，属于上升补偿流。','寒流降温减湿，使沿岸沙漠延伸；深层冷水上涌带来营养盐，形成渔场。','离岸风是表层海水被带走的重要原因。'],
-    advanced:{formula:'v_e = τ / (ρ f)', note:'风应力 τ 推动埃克曼输送，f 为科里奥利参数；表层水离岸后，深层冷水上涌补偿。', source:'通识参照：《海洋学》风生海流与上升流章节。'},
-    related:['kuroshio','andes']
-  },
-  {
-    id:'tarim', name:'塔里木盆地', lat:39.2, lon:82.5, cat:'atmosphere', image:'tarim',
-    school:['深居内陆，四周高山阻挡，海洋水汽难以到达。','温带大陆性气候，降水稀少，多沙漠、戈壁和内流河。','河流主要依靠高山冰雪融水补给，季节变化明显。'],
-    advanced:{formula:'Q = Q_snow + Q_g + Q_rain − E', note:'内流区水量受气温、融雪、地下水和蒸发影响；绿洲多分布在山麓水源和河流沿岸。', source:'通识参照：《水文学》内流河补给章节。'},
-    related:['sahara','tibet']
-  },
-  {
-    id:'yangtze', name:'长江三角洲', lat:31.2, lon:121.5, cat:'human', image:'yangtze',
-    school:['河口冲积平原，地形平坦，河海联运便利，城市密集。','农业、工业、服务业和交通网络发达，是重要的城市群与经济区。','人口、产业与基础设施沿交通线和水源地集聚。'],
-    advanced:{formula:'区位：地形 · 水源 · 交通 · 市场 · 资源 · 政策', note:'城市与产业选址不只看单一因素，而是多要素叠加；河流冲积平原通常提供耕地、水源和航运条件。', source:'通识参照：《经济地理学》城市区位章节。'},
-    related:['ganges','europe']
-  },
-  {
-    id:'europe', name:'西欧城市群', lat:51.2, lon:4.2, cat:'human', image:'europe',
-    school:['平原广阔，气候温和，河运与海运发达，城市和工业密集。','城市之间通过交通网络共享市场、劳动力和基础设施。','高等级城市服务范围更大，等级越低，数量越多。'],
-    advanced:{formula:'城市等级越高，服务范围越大，数量越少', note:'城市群内部存在分工协作；交通条件决定城市之间的联系强度和要素流动效率。', source:'通识参照：《经济地理学》城市体系章节。'},
-    related:['yangtze','kuroshio']
-  },
-  {
-    id:'kuroshio', name:'黑潮（日本暖流）', lat:30.5, lon:135.0, cat:'hydro', image:'ocean',
-    school:['西北太平洋强大暖流，自西南向东北流动，影响日本及周边海域。','暖流增温增湿，与沿岸气候、渔场和海雾分布关系密切。','洋流是全球热量和水汽输送的重要途径。'],
-    advanced:{formula:'a_c = 2 Ω v sin φ', note:'a_c 为地转偏向加速度，Ω 为地球自转角速度，v 为速度，φ 为纬度；北半球向右偏，南半球向左偏。', source:'通识参照：《自然地理学》地转偏向力章节。'},
-    related:['peru','europe']
-  },
-  {
-    id:'wall', name:'万里长城', lat:40.43, lon:116.57, cat:'human', image:'wall',
-    school:['长城多沿山脊线修建，依托山地地形形成防御屏障。','它也是古代农牧交错带、交通线和文化交流的重要地理界线。','山脊线常与分水岭、视野控制点和地形屏障相重合。'],
-    advanced:{formula:'山脊线 → 分水岭 · 视野控制点 · 地形屏障', note:'人文工程选址常与地形要素结合；山脊既限制交通，又便于瞭望和防守。', source:'通识参照：《人文地理学》军事与聚落选址章节。'},
-    related:['palace','loess']
-  },
-  {
-    id:'palace', name:'北京故宫', lat:39.916, lon:116.39, cat:'human', image:'palace',
-    school:['故宫位于北京中轴线核心，宫殿沿南北轴线对称展开。','前朝后寝、宫城居中，体现传统城市规划中的等级秩序。','建筑布局反映礼制、土地利用与空间功能分区。'],
-    advanced:{formula:'空间结构：轴线 · 对称 · 功能分区 · 等级秩序', note:'城市内部土地利用受历史、礼制、交通和功能需求共同影响。', source:'通识参照：《城市地理学》城市内部空间结构章节。'},
-    related:['wall','yangtze']
-  },
-  {
-    id:'uyuni', name:'乌尤尼盐沼', lat:-20.13, lon:-67.49, cat:'hydro', image:'uyuni',
-    school:['安第斯山间高原上的古老湖泊干涸后形成世界最大盐沼。','雨季薄盐壳覆盖水面，形成强烈镜面反射；旱季地表盐壳开裂。','盐分长期在封闭洼地积累，蒸发量远大于补给量。'],
-    advanced:{formula:'盐分积累：蒸发浓缩 → 结晶 → 盐壳/盐沼', note:'封闭水系缺少外泄通道，矿物盐随水分蒸发不断富集；盐度和盐壳厚度受气候与水文年代影响。', source:'通识参照：《地貌学》干旱区盐湖地貌章节。'},
-    related:['deadsea','artesian']
-  },
-  {
-    id:'kunming', name:'昆明准静止锋', lat:25.0, lon:102.7, cat:'atmosphere', image:'kunming',
-    school:['冬季冷空气南下，受云贵高原阻挡，锋面在昆明与贵阳之间徘徊。','昆明位于暖气团一侧，气温较高、晴天多；贵阳位于冷气团一侧，多阴雨冷湿天气。','准静止锋是冷暖气流势均力敌、长时间徘徊的锋面系统。'],
-    advanced:{formula:'锋面：冷暖气团交汇 → 抬升 → 云层与降水', note:'锋面坡度、气流稳定度和地形阻挡共同决定雨带位置与持续时间。', source:'通识参照：《气象学与气候学》锋面与准静止锋章节。'},
-    related:['congo','sahara']
-  },
-  {
-    id:'changlu', name:'长芦盐场', lat:39.0, lon:117.7, cat:'salt', image:'changlu',
-    school:['位于渤海湾西岸，淤泥质海岸平坦开阔，利于开辟盐田。','春秋季降水少、晴天多、多大风，蒸发旺盛，利于晒盐。','盐场需要平坦滩涂、便捷引海水条件和较稳定的蒸发环境。'],
-    advanced:{formula:'晒盐条件：E > P · 滩地平 · 晴天多 · 风向稳定', note:'E 为蒸发量，P 为降水量；海滩坡度越缓，越容易留存卤水并逐步结晶。', source:'通识参照：《经济地理学》海盐生产区位章节。'},
-    related:['budai','yinggehai','huaibei']
-  },
-  {
-    id:'budai', name:'布袋盐场', lat:23.15, lon:120.12, cat:'salt', image:'budai',
-    school:['位于台湾岛西南沿海，地形平坦，沙滩与滩涂开阔。','西南季风影响下晴天较多、日照充足，蒸发条件较好。','历史上是台湾重要海盐产区，现多转为文化与观光盐田。'],
-    advanced:{formula:'海水蒸发 → 卤水浓缩 → 结晶成盐', note:'盐田通常分为蒸发池与结晶池；浓度梯度控制卤水结晶过程。', source:'通识参照：《海洋资源开发》海盐生产章节。'},
-    related:['changlu','yinggehai']
-  },
-  {
-    id:'yinggehai', name:'莺歌海盐场', lat:18.52, lon:108.72, cat:'salt', image:'yinggehai',
-    school:['位于海南岛西南沿海，纬度低、气温高，蒸发旺盛。','地处背风一侧，晴天较多，沿海滩涂平坦广阔。','盐田沿海岸展开，可直接引海水晒盐。'],
-    advanced:{formula:'盐度随蒸发量增加而升高', note:'温度高、风速大、降水少都会加快海水浓缩，缩短结晶周期。', source:'通识参照：《水文学》海水盐度章节。'},
-    related:['changlu','budai']
-  },
-  {
-    id:'huaibei', name:'淮北盐场', lat:34.8, lon:119.2, cat:'salt', image:'huaibei',
-    school:['位于江苏北部黄海沿岸，属于传统淮盐产区。','淤泥质海岸宽阔平坦，雨日较少，适合大规模滩晒。','古代“淮南之盐煎，淮北之盐晒”，淮北以晒盐工艺为主。'],
-    advanced:{formula:'盐田面积 × 蒸发效率 → 原盐产量', note:'生产规模受海岸空间、气候、卤水管理和盐业技术共同影响。', source:'通识参照：《中国经济地理》沿海盐业章节。'},
-    related:['changlu','budai']
-  },
-  {
-    id:'loess', name:'黄土高原', lat:36.0, lon:108.0, cat:'landform', image:'loess',
-    school:['黄土层深厚、土质疏松，垂直节理发育，遇水易崩解。','夏季降水集中且多暴雨，坡面侵蚀强烈，形成千沟万壑地貌。','植被覆盖率低时，水土流失会加剧，泥沙进入黄河。'],
-    advanced:{formula:'侵蚀模数 M = 土壤流失量 /（面积 × 时间）', note:'坡度、降水强度、土壤性质和植被覆盖共同决定侵蚀强弱；梯田、林草和淤地坝是常见治理措施。', source:'通识参照：《地貌学》土壤侵蚀章节。'},
-    related:['wall','tarim']
-  },
-  {
-    id:'karst', name:'桂林喀斯特地貌', lat:25.2, lon:110.3, cat:'landform', image:'karst',
-    school:['石灰岩分布区，受水溶蚀形成峰林、峰丛、溶洞和地下河。','气候湿热、降水充足，化学溶蚀作用较强。','地表径流与地下径流交替，塑造出山水相间的景观。'],
-    advanced:{formula:'CO₂ + H₂O + CaCO₃ ⇌ Ca(HCO₃)₂', note:'水中二氧化碳含量、温度和压力影响溶解平衡；溶蚀与沉积交替形成钟乳石、石笋等景观。', source:'通识参照：《地貌学》喀斯特作用章节。'},
-    related:['everest','amazon']
-  }
+  /* ---- 自然地理 · 地貌与板块 ---- */
+  {id:'tibet', name:'青藏高原', lat:34.8, lon:88.5, sub:'landform', image:'tibet',
+   school:['亚欧板块与印度洋板块碰撞挤压，地壳不断抬升，形成世界最高高原。','平均海拔高，气温低，冰川与冻土广布，是多条大江大河的源头。','高原地形影响周边气流运动，形成独特的高原气候与垂直差异。'],
+   advanced:{formula:'Δh = h₂ − h₁', note:'海拔是某地高出海平面的高度；相对高度表示两地海拔差。高原近地面受热后可产生局地热力上升气流。', source:'通识参照：《自然地理学》地形与地貌章节。'},
+   related:['everest','andes','qingzang']},
+  {id:'everest', name:'珠穆朗玛峰', lat:27.99, lon:86.92, sub:'landform', image:'everest',
+   school:['喜马拉雅山脉主峰，位于中国与尼泊尔边境，是世界最高峰。','板块持续挤压使山脉缓慢抬升，山峰形态受冰川、风化和坡面侵蚀共同塑造。','山地垂直自然带随海拔升高而变化。'],
+   advanced:{formula:'α = arctan(h / d)', note:'坡度由垂直高差 h 与水平距离 d 决定；坡度越陡，坡面物质越容易失稳。', source:'通识参照：《地貌学》坡度与坡面侵蚀章节。'},
+   related:['tibet','andes','vertical']},
+  {id:'andes', name:'安第斯山脉', lat:-31.5, lon:-70.2, sub:'landform', image:'andes',
+   school:['美洲板块与南极洲板块挤压形成，呈南北走向纵贯南美西部。','山脉阻挡西风，迎风坡形成地形雨，背风坡气流下沉，气候偏干旱。','西侧海岸陡峭，东坡向着亚马孙平原缓缓降低。'],
+   advanced:{formula:'T_z = T₀ − Γ z', note:'Γ 为气温垂直递减率；气流抬升冷却成云致雨，越过山脊后下沉增温、空气变干，可形成焚风。', source:'通识参照：《气象学与气候学》地形雨与焚风章节。'},
+   related:['tibet','mariana','rift']},
+  {id:'rift', name:'东非大裂谷', lat:-1.5, lon:36.5, sub:'landform', image:'rift',
+   school:['板块张裂拉伸形成的巨型断裂带，被称为“地球表面最大的伤疤”。','中间地块下沉，两侧抬升，沿线多湖泊、火山和断层。','未来若继续张裂，海水可能沿裂谷进入，形成新的海洋。'],
+   advanced:{formula:'ε̇ = du / dx', note:'张应变率描述相邻地块分离速度；拉张作用使地壳变薄并产生裂隙，地幔物质上涌冷却。', source:'通识参照：《自然地理学》板块构造章节。'},
+   related:['iceland','mariana']},
+  {id:'mariana', name:'马里亚纳海沟', lat:18.2, lon:142.2, sub:'landform', image:'mariana',
+   school:['大洋板块俯冲到大陆板块之下，形成地球上最深的海沟。','俯冲带地震、火山活动集中，是板块消亡边界的典型代表。','海沟深处压力巨大，环境黑暗寒冷。'],
+   advanced:{formula:'p = p₀ + ρ g h', note:'静水压力随深度 h 近似线性增大；ρ 为海水密度，g 为重力加速度。', source:'通识参照：《海洋地质学》俯冲带与静水压力章节。'},
+   related:['andes','rift','iceland']},
+  {id:'loess', name:'黄土高原', lat:36.0, lon:108.0, sub:'landform', image:'loess',
+   school:['黄土层深厚、土质疏松，垂直节理发育，遇水易崩解。','夏季降水集中且多暴雨，坡面侵蚀强烈，形成千沟万壑地貌。','植被覆盖率低时水土流失加剧，泥沙进入黄河。'],
+   advanced:{formula:'侵蚀模数 M = 土壤流失量 /（面积 × 时间）', note:'坡度、降水强度、土壤性质和植被覆盖共同决定侵蚀强弱；梯田、林草和淤地坝是常见治理措施。', source:'通识参照：《地貌学》土壤侵蚀章节。'},
+   related:['wall','sichuan','xinjiang']},
+  {id:'karst', name:'桂林喀斯特地貌', lat:25.2, lon:110.3, sub:'landform', image:'karst',
+   school:['石灰岩分布区，受水溶蚀形成峰林、峰丛、溶洞和地下河。','气候湿热、降水充足，化学溶蚀作用较强。','地表径流与地下径流交替，塑造出山水相间的景观。'],
+   advanced:{formula:'CO₂ + H₂O + CaCO₃ ⇌ Ca(HCO₃)₂', note:'水中二氧化碳含量、温度和压力影响溶解平衡；溶蚀与沉积交替形成钟乳石、石笋。', source:'通识参照：《地貌学》喀斯特作用章节。'},
+   related:['guizhou','amazon']},
+  {id:'guizhou', name:'云贵高原喀斯特', lat:25.8, lon:105.5, sub:'landform', image:'karst',
+   school:['贵州、云南一带石灰岩广布，喀斯特地貌发育典型，多石林、溶洞与天坑。','地形崎岖，地表水容易渗漏到地下，地表水源不足、土层薄。','陡坡开垦与暴雨侵蚀容易造成石漠化，需封山育林与坡改梯治理。'],
+   advanced:{formula:'溶蚀强度 ∝ 温度 · 降水 · 水中 CO₂', note:'湿热环境加快石灰岩溶解；喀斯特区工程建设需注意渗漏与岩溶塌陷。', source:'通识参照：《地貌学》西南喀斯特与石漠化章节。'},
+   related:['karst','sichuan','loess']},
+  {id:'tarim', name:'塔里木盆地', lat:39.2, lon:82.5, sub:'landform', image:'tarim',
+   school:['深居内陆，四周高山阻挡，海洋水汽难以到达。','温带大陆性气候，降水稀少，多沙漠、戈壁和内流河。','河流主要依靠高山冰雪融水补给，季节变化明显。'],
+   advanced:{formula:'Q = Q_snow + Q_g + Q_rain − E', note:'内流区水量受气温、融雪、地下水和蒸发影响；绿洲多分布在山麓水源和河流沿岸。', source:'通识参照：《水文学》内流河补给章节。'},
+   related:['sahara','xinjiang','desert-control']},
+  {id:'amazon', name:'亚马孙平原', lat:-3.2, lon:-62.0, sub:'landform', image:'amazon',
+   school:['地处赤道附近，全年高温多雨，形成世界最大的热带雨林区。','亚马孙河流量巨大、支流众多，流域覆盖广阔平原。','雨林通过光合作用、蒸腾和碳汇调节区域气候与全球碳氧平衡。'],
+   advanced:{formula:'P = Q + E + ΔS', note:'水量平衡中，降水 P 等于径流 Q、蒸发 E 与蓄水量变化 ΔS 之和；平原地形使水流缓慢，河道蜿蜒。', source:'通识参照：《水文学》水量平衡章节。'},
+   related:['congo','rainforest','rainforest-guard']},
+  {id:'congo', name:'刚果盆地', lat:-1.2, lon:23.5, sub:'landform', image:'congo',
+   school:['四周高、中部低的封闭盆地，热带雨林气候全年湿热。','盆地内河流汇聚，形成稠密水系，水能与生物资源丰富。','地形使气流在盆地内汇聚，多云雨和雾。'],
+   advanced:{formula:'河网密度 D = L / A', note:'L 为流域内河道总长度，A 为流域面积；降水充足、坡度适中且岩层不易透水时支流更容易发育。', source:'通识参照：《地貌学》水系发育章节。'},
+   related:['amazon','savanna']},
+  {id:'greatlakes', name:'北美五大湖', lat:45.0, lon:-83.0, sub:'landform', image:'greatlakes',
+   school:['冰川侵蚀形成洼地，积水后构成世界最大淡水湖群之一。','湖泊可以调节河流径流，稳定周边气温，并提供航运、供水和渔业资源。','冰期过后，冰川消退留下大量湖盆与冰碛地貌。'],
+   advanced:{formula:'径流系数 α = R / P', note:'R 为流域径流深度，P 为降水量；差值代表蒸发、下渗、截留和人类取用等消耗。', source:'通识参照：《水文学》径流形成章节。'},
+   related:['amazon','wetland']},
+  {id:'iceland', name:'冰岛', lat:65.0, lon:-18.6, sub:'landform', image:'iceland',
+   school:['位于大西洋洋中脊，板块张裂使火山、温泉和冰川并存。','新生洋壳在这里形成，地热资源丰富。','岛屿景观由火山岩、冰蚀地貌和海岸侵蚀共同塑造。'],
+   advanced:{formula:'洋中脊：地幔上涌 → 冷却成玄武岩 → 板块向两侧移动', note:'洋中脊是海底山脉，也是新洋壳生成处；张裂作用让地壳不断更新。', source:'通识参照：《地球科学概论》海底扩张章节。'},
+   related:['rift','mariana']},
+  {id:'deadsea', name:'死海洼地', lat:31.5, lon:35.5, sub:'landform', image:'deadsea',
+   school:['位于西亚低洼地带，湖面是陆地最低点之一。','气候炎热干燥，蒸发旺盛，湖水盐度极高，浮力大。','周边断裂发育，属于板块边界附近的下沉洼地。'],
+   advanced:{formula:'浮力 F = ρ g V', note:'盐度高使水体密度 ρ 增大，相同体积 V 排开液体产生的浮力更强，人更容易浮在水面。', source:'通识参照：《水文学》湖泊盐度与浮力章节。'},
+   related:['sahara','uyuni']},
+  {id:'uyuni', name:'乌尤尼盐沼', lat:-20.13, lon:-67.49, sub:'landform', image:'uyuni',
+   school:['安第斯山间高原上的古老湖泊干涸后形成世界最大盐沼。','雨季薄盐壳覆盖水面，形成强烈镜面反射；旱季地表盐壳开裂。','盐分长期在封闭洼地积累，蒸发量远大于补给量。'],
+   advanced:{formula:'盐分积累：蒸发浓缩 → 结晶 → 盐壳/盐沼', note:'封闭水系缺少外泄通道，矿物盐随水分蒸发不断富集。', source:'通识参照：《地貌学》干旱区盐湖地貌章节。'},
+   related:['deadsea','artesian']},
+  {id:'sahara', name:'撒哈拉沙漠', lat:23.5, lon:9.0, sub:'landform', image:'sahara',
+   school:['受副热带高压和干燥信风影响，全年干旱少雨，昼夜温差大。','地表以荒漠、戈壁和沙丘为主，绿洲依靠地下水或水源地存在。','周边居民活动与水源分布关系密切。'],
+   advanced:{formula:'Rₙ = (1 − α)S + L↓ − L↑', note:'Rₙ 为净辐射，α 为地表反射率；干燥沙面反射率高，夜间长波辐射散失快，降温明显。', source:'通识参照：《气象学与气候学》辐射平衡章节。'},
+   related:['tarim','africa-sahel']},
+
+  /* ---- 自然地理 · 水文与水系 ---- */
+  {id:'ganges', name:'恒河三角洲', lat:23.4, lon:90.5, sub:'hydro', image:'ganges',
+   school:['河流携带泥沙在河口沉积，形成地势低平的三角洲。','河网密布，土壤肥沃，灌溉水源充足，农业和人口高度密集。','季风洪水与风暴潮对聚落和交通有明显影响。'],
+   advanced:{formula:'人口密度 D = P / A', note:'P 为人口数量，A 为区域面积；平坦肥沃、水源充足的区域往往能承载更高人口密度。', source:'通识参照：《经济地理学》人口分布章节。'},
+   related:['yangtze-delta','india']},
+  {id:'artesian', name:'大自流盆地', lat:-25.5, lon:138.5, sub:'hydro', image:'artesian',
+   school:['澳大利亚中部大型盆地，埋藏丰富的承压地下水。','岩层倾斜且上下有隔水层，地下水在压力作用下可沿井自动流出。','地下水常用于牧业供水，过度开采会影响水位和生态。'],
+   advanced:{formula:'承压水水头 H > 地面高程时可自流', note:'含水层被隔水层夹住，地下水承受压力；井位、水位和地质构造共同决定能否自流。', source:'通识参照：《水文地质学》承压水章节。'},
+   related:['tarim','mixed']},
+  {id:'peru', name:'秘鲁上升流渔场', lat:-14.5, lon:-75.5, sub:'hydro', image:'ocean',
+   school:['沿南美西岸自南向北流动，属于上升补偿流。','寒流降温减湿，使沿岸沙漠延伸；深层冷水上涌带来营养盐，形成渔场。','离岸风是表层海水被带走的重要原因。'],
+   advanced:{formula:'v_e = τ / (ρ f)', note:'风应力 τ 推动埃克曼输送，f 为科里奥利参数；表层水离岸后，深层冷水上涌补偿。', source:'通识参照：《海洋学》风生海流与上升流章节。'},
+   related:['hokkaido','california-cur']},
+  {id:'nile', name:'尼罗河三角洲', lat:30.5, lon:31.0, sub:'hydro', image:'ocean',
+   school:['尼罗河携带泥沙在河口沉积，形成平坦肥沃的三角洲。','埃及人口、农业与城市高度集中在河谷与三角洲地带。','阿斯旺大坝调节了径流与洪水，也带来下游淤积与盐碱化问题。'],
+   advanced:{formula:'河口三角洲：沉积速率 > 海浪侵蚀速率', note:'泥沙供应充足、潮流较弱、沉降缓慢时三角洲更容易向海扩展。', source:'通识参照：《地貌学》河口地貌章节。'},
+   related:['ganges','egypt']},
+  {id:'yangtze-river', name:'长江中游', lat:30.5, lon:112.5, sub:'hydro', image:'yangtze',
+   school:['长江中游河道弯曲、湖泊众多，调蓄洪水能力强。','季风降水集中，汛期与湖泊水位相互补给，共同决定径流变化。','围湖造田会削弱湖泊调蓄能力，退耕还湖是主要对策。'],
+   advanced:{formula:'湖泊补给：洪水期湖水蓄洪，枯水期湖水补河', note:'径流季节变化受补给类型、流域面积和人类工程共同影响。', source:'通识参照：《水文学》河湖水系章节。'},
+   related:['yangtze-delta','wetland']},
+  {id:'wetland', name:'鄱阳湖湿地', lat:29.0, lon:116.3, sub:'hydro', image:'ganges',
+   school:['湿地被称为“地球之肾”，具有涵养水源、调蓄洪水、净化水质、保护生物多样性的功能。','鄱阳湖是长江中游重要的吞吐型湖泊，对流域水位季节变化起缓冲作用。','湿地萎缩与围垦、淤积、水文变化有关，需要退耕还湿与生态补水。'],
+   advanced:{formula:'湿地服务：调蓄 · 净化 · 栖息地 · 碳汇', note:'湿地生态系统同时提供水文调节与生物多样性价值，评估开发项目时需计入这些生态服务。', source:'通识参照：《生态学》湿地生态系统章节。'},
+   related:['greatlakes','wetland-guard']},
+
+  /* ---- 自然地理 · 气象与天气 ---- */
+  {id:'typhoon', name:'西北太平洋台风', lat:18.0, lon:135.0, sub:'weather', image:'typhoon',
+   school:['台风是热带气旋强烈发展的产物，多生成于西北太平洋热带洋面。','生成需要暖湿洋面（水温约 26.5℃以上）、充足水汽与较强的上升气流。','中心台风眼晴朗无风，外围云墙降水最强，伴随狂风、暴雨和风暴潮。'],
+   advanced:{formula:'低压中心：气流辐合上升 → 水汽凝结释热 → 维持气旋强度', note:'气旋强度与海温、垂直风切变和环境水汽条件相关；台风登陆后失去暖湿能量补充而减弱。', source:'通识参照：《气象学与气候学》热带气旋章节。'},
+   related:['tornado','elnino']},
+  {id:'tornado', name:'北美龙卷风走廊', lat:36.0, lon:-97.0, sub:'weather', image:'tornado',
+   school:['龙卷风多发生在美国中部平原，冷干气流与暖湿气流在平原上交汇。','地形平坦无山脉阻挡，锋面与雷暴云发展强烈，形成旋转漏斗云。','龙卷风范围小、时间短、风力极强，破坏集中在经过的狭窄路径上。'],
+   advanced:{formula:'涡旋气压梯度力 + 地转偏向力 → 旋转加强', note:'龙卷风与台风同属低压涡旋，但下垫面、尺度和能量来源不同：龙卷风由雷暴云内强对流切变产生。', source:'通识参照：《气象学与气候学》强对流天气章节。'},
+   related:['typhoon','coldwave']},
+  {id:'coldwave', name:'寒潮（蒙古—西伯利亚高压）', lat:50.0, lon:100.0, sub:'weather', image:null,
+   school:['冬季亚欧大陆内部强烈冷却，形成冷高压，冷空气向南爆发即为寒潮。','过境时剧烈降温、大风、雨雪和霜冻，对农业、交通与电力影响明显。','寒潮也能冻死越冬害虫、改善土壤墒情，具有双重影响。'],
+   advanced:{formula:'冷高压：空气冷却收缩下沉 → 近地面气压升高 → 冷空气向外辐散', note:'冷空气南下受地形阻挡与摩擦削弱，势力自北向南减弱。', source:'通识参照：《气象学与气候学》冷高压与寒潮章节。'},
+   related:['tornado','sandstorm']},
+  {id:'kunming', name:'昆明准静止锋', lat:25.0, lon:102.7, sub:'weather', image:'kunming',
+   school:['冬季冷空气南下，受云贵高原阻挡，锋面在昆明与贵阳之间徘徊。','昆明位于暖气团一侧，气温较高、晴天多；贵阳位于冷气团一侧，多阴雨冷湿天气。','准静止锋是冷暖气流势均力敌、长时间徘徊的锋面系统。'],
+   advanced:{formula:'锋面：冷暖气团交汇 → 抬升 → 云层与降水', note:'锋面坡度、气流稳定度和地形阻挡共同决定雨带位置与持续时间。', source:'通识参照：《气象学与气候学》锋面与准静止锋章节。'},
+   related:['meiyu','guizhou']},
+  {id:'meiyu', name:'江淮梅雨', lat:30.0, lon:118.0, sub:'weather', image:'kunming',
+   school:['初夏冷暖气流在长江中下游交汇，形成江淮准静止锋，带来持续阴雨。','梅雨期空气湿度大、日照少，是水稻生长关键期，也易发渍涝与霉变。','梅雨来得早晚、强弱，直接决定我国东部夏季旱涝格局。'],
+   advanced:{formula:'雨带推移：4–5月华南 → 6–7月江淮 → 7–8月华北东北', note:'夏季风进退决定雨带位置；夏季风强则北涝南旱，弱则南涝北旱。', source:'通识参照：《气象学与气候学》东亚季风与雨带章节。'},
+   related:['kunming','drought']},
+  {id:'drought', name:'长江中下游伏旱', lat:29.5, lon:115.0, sub:'weather', image:null,
+   school:['七八月长江中下游受副热带高压控制，气流下沉，形成晴热少雨的伏旱。','伏旱与梅雨相连，正值农作物生长旺季，缺水会影响产量。','副高位置与强弱直接决定伏旱范围和持续时间。'],
+   advanced:{formula:'副热带高压：下沉气流 → 增温减湿 → 晴朗少云', note:'高压控制区多晴热天气，边缘则是冷暖气流交汇、降水集中的地带。', source:'通识参照：《气象学与气候学》副热带高压章节。'},
+   related:['meiyu','sahara']},
+  {id:'sandstorm', name:'西北沙尘暴', lat:40.0, lon:105.0, sub:'weather', image:'tarim',
+   school:['沙尘暴需要沙源、大风和不稳定大气层结三者同时具备。','春季西北华北地表解冻、植被稀疏，冷锋大风卷起沙尘，形成浮尘与沙尘暴。','治理需退耕还林还草、建设防护林、合理用水与控制载畜量。'],
+   advanced:{formula:'起沙风速：地表干燥 + 植被覆盖低 + 大风 → 沙尘起动输送', note:'地表粗糙度与土壤湿度越大，越不容易起沙；防护林可降低近地面风速。', source:'通识参照：《自然地理学》风沙过程章节。'},
+   related:['coldwave','desert-control']},
+  {id:'elnino', name:'厄尔尼诺（赤道东太平洋）', lat:-1.0, lon:-110.0, sub:'weather', image:'ocean',
+   school:['厄尔尼诺年东南信风减弱，赤道东太平洋冷水上泛减弱、水温异常升高。','秘鲁沿岸降水增多、渔场减产，印度尼西亚与澳大利亚干旱少雨。','我国常出现冬季偏暖、夏季雨带偏南；拉尼娜年则水温偏低，多冷冬热夏。'],
+   advanced:{formula:'沃克环流：信风驱动西太平洋暖水堆积 → 东太平洋上升冷水', note:'海气相互作用通过洋流、气压场和大气环流把异常传递到全球。', source:'通识参照：《海洋学》厄尔尼诺与南方涛动章节。'},
+   related:['peru','typhoon']},
+
+  /* ---- 自然地理 · 植被与土壤 ---- */
+  {id:'rainforest', name:'热带雨林', lat:-3.0, lon:-60.0, sub:'veg', image:'amazon',
+   school:['全年高温多雨，植被高大茂密，板状根、滴水叶尖、藤本附生植物繁多。','雨林生物量与物种丰富度居全球首位，是重要的碳汇与基因库。','雨林破坏会引起蒸腾减少、局地气候变干与生物多样性下降。'],
+   advanced:{formula:'净初级生产力 NPP = 光合作用 − 呼吸消耗', note:'水热充足的雨林 NPP 高；温度、降水和光照共同决定植被生产力。', source:'通识参照：《生态学》植被生产力章节。'},
+   related:['amazon','savanna','rainforest-guard']},
+  {id:'savanna', name:'热带草原', lat:0.0, lon:30.0, sub:'veg', image:'congo',
+   school:['受赤道低压与信风交替控制，全年高温、干湿季分明。','植被以高草为主，稀疏乔木散布，动物随季节迁徙。','非洲热带草原分布最广，是观察动物迁徙的典型景观。'],
+   advanced:{formula:'植被带：降水与热量共同决定群落类型', note:'同一纬度内陆与沿海、迎风坡与背风坡可因水分差异出现不同植被带。', source:'通识参照：《自然地理学》植被地带性章节。'},
+   related:['rainforest','africa-sahel']},
+  {id:'steppe', name:'温带草原', lat:43.5, lon:116.0, sub:'veg', image:'mongolia',
+   school:['半湿润半干旱区，降水不足以生长森林，形成草本植被。','我国内蒙古草原是典型温带草原，是重要的畜牧业基地。','过度放牧会导致草场退化、沙化，需划区轮牧与建设人工草场。'],
+   advanced:{formula:'草场载畜量 ∝ 降水 · 草层生产力 · 再生速度', note:'牲畜数量超过草场承载力，会引起植被退化与土壤风蚀。', source:'通识参照：《农业生态学》草原放牧章节。'},
+   related:['mongolia','pampas','shelterbelt']},
+  {id:'desert-veg', name:'荒漠植被', lat:38.5, lon:82.0, sub:'veg', image:'tarim',
+   school:['干旱区植被稀疏，叶退化为刺或被蜡质层，根系深而广，以减少蒸腾、吸收深层水。','典型植物有骆驼刺、梭梭、胡杨等，种群密度低、物种耐盐碱。','荒漠植被对防风固沙、维持绿洲生态具有关键作用。'],
+   advanced:{formula:'蒸腾速率随温度与风速升高、随空气湿度增大而降低', note:'耐旱形态是植物对干旱胁迫的适应性表现。', source:'通识参照：《植物地理学》荒漠植被章节。'},
+   related:['tarim','desert-control']},
+  {id:'vertical', name:'山地垂直带谱', lat:28.0, lon:86.0, sub:'veg', image:'tibet',
+   school:['随海拔升高，水热组合变化，植被依次更替，形成垂直自然带。','纬度越低、山体相对高度越大，带谱越丰富；基带与当地水平自然带一致。','雪线高度受降水、纬度和坡度共同影响，林线受热量与水分制约。'],
+   advanced:{formula:'带谱数量 ∝ 山体相对高度 × 纬度水热条件', note:'同一山地阳坡热量好、阴坡水分好，迎风坡降水多于背风坡。', source:'通识参照：《自然地理学》垂直地域分异章节。'},
+   related:['everest','tibet']},
+  {id:'blacksoil', name:'东北黑土', lat:47.0, lon:127.0, sub:'veg', image:'northeast',
+   school:['黑土有机质积累多、颜色深、肥力高，是我国最肥沃的耕地之一。','秸秆还田、免耕轮作、增施有机肥可以培肥黑土，防止退化与侵蚀。'],
+   advanced:{formula:'土壤有机质积累 ≈ 输入量 − 分解与流失量', note:'冷湿环境分解慢，有机质容易积累；过度开垦与风蚀水蚀会加速黑土退化。', source:'通识参照：《土壤地理学》黑土发生章节。'},
+   related:['northeast','commodity']},
+
+  /* ---- 自然地理 · 地球运动与地图（抽象概念） ---- */
+  {id:'rotation', name:'地球自转与昼夜交替', lat:0, lon:-30, sub:'earth', image:null,
+   school:['自转方向自西向东，周期恒星日约 23 时 56 分，太阳日为 24 小时。','自转产生昼夜交替、地方时与地转偏向力：北半球右偏、南半球左偏、赤道不偏。','赤道线速度最大，向两极递减；角速度除极点外约 15°/小时。'],
+   advanced:{formula:'线速度 v = 2πR cosφ / T', note:'φ 为纬度，纬度 60° 处线速度约为赤道一半。', source:'通识参照：《地球概论》自转运动章节。'},
+   related:['revolution','timezone']},
+  {id:'revolution', name:'公转与昼夜长短', lat:0, lon:0, sub:'earth', image:null,
+   school:['公转轨道为近似椭圆，1 月初近日点速度最快，7 月初远日点最慢。','黄赤交角 23°26′ 使太阳直射点在南北回归线之间往返移动。','直射哪个半球，哪个半球昼长夜短；春秋分全球昼夜等长，夏至北半球昼最长。'],
+   advanced:{formula:'昼长 = (12 − 日出地方时) × 2', note:'太阳直射点北移期间，北半球昼渐长；南半球相反。', source:'通识参照：《地球概论》公转运动章节。'},
+   related:['rotation','solarheight']},
+  {id:'solarheight', name:'正午太阳高度', lat:0, lon:30, sub:'earth', image:null,
+   school:['正午太阳高度自直射点向南北两侧递减。','同半球纬度差多少度，正午太阳高度就差多少度。','太阳高度角影响地面获得的太阳辐射强度，是建筑朝向与楼间距设计的依据。'],
+   advanced:{formula:'H = 90° − |φ − δ|', note:'φ 为当地纬度，δ 为直射点纬度，同半球相减、异半球相加。', source:'通识参照：《地球概论》正午太阳高度章节。'},
+   related:['revolution','contour']},
+  {id:'timezone', name:'时区与日界线', lat:0, lon:60, sub:'earth', image:null,
+   school:['全球分 24 个时区，各时区以中央经线地方时为区时，东加西减。','北京时间是东八区（120°E）的区时，不是北京（116°E）的地方时。','人为日界线大致沿 180° 经线；自然日界线是 0 时所在经线，新的一天自 0 时经线向东到 180°。'],
+   advanced:{formula:'所求区时 = 已知区时 ± 时区差 × 1 小时', note:'跨越日界线向东日期减一天，向西加一天。', source:'通识参照：《地球概论》时区换算章节。'},
+   related:['rotation']},
+  {id:'contour', name:'等高线地形图', lat:0, lon:90, sub:'earth', image:null,
+   school:['等高线闭合，中心高为山峰、中心低为盆地；向低处凸为山脊，向高处凸为山谷。','等高线越密坡越陡；多条等高线重合为陡崖。','沟谷集水成河，山脊成为分水岭；选坝址、修公路、选营地都要依据等高线判断。'],
+   advanced:{formula:'陡崖相对高度：(n−1)d ≤ ΔH < (n+1)d', note:'n 为重合等高线条数，d 为等高距；凸坡遮挡视线，凹坡通视良好。', source:'通识参照：《测量学》地形图判读章节。'},
+   related:['solarheight','karst']},
+
+  /* ---- 人文地理 · 人口与城市 ---- */
+  {id:'eastasia', name:'东亚人口密集区', lat:32.0, lon:118.0, sub:'population', image:'yangtze',
+   school:['东亚沿海平原气候适宜、开发历史久、农业发达，人口高度密集。','人口分布受地形、气候、水源、经济水平和开发历史共同制约。','我国人口以黑河—腾冲线为界，东南密、西北疏。'],
+   advanced:{formula:'人口密度 D = P / A', note:'自然条件提供承载基础，经济水平决定人口集聚强度。', source:'通识参照：《人口地理学》人口分布章节。'},
+   related:['southasia','yangtze-delta']},
+  {id:'southasia', name:'南亚人口密集区', lat:26.0, lon:80.0, sub:'population', image:'ganges',
+   school:['恒河平原与印度半岛沿海平原农业条件好，人口密度高。','发展中国家人口增长快，带来就业、教育、医疗与资源压力。','人口迁移的推力来自迁出地的就业与收入，拉力来自迁入地的机会与公共服务。'],
+   advanced:{formula:'自然增长率 = 出生率 − 死亡率', note:'现代型低出生低死亡低增长；传统型高出生低死亡高增长。', source:'通识参照：《人口地理学》人口增长模式章节。'},
+   related:['eastasia','india','migration']},
+  {id:'migration', name:'人口迁移（民工流）', lat:30.0, lon:114.0, sub:'population', image:null,
+   school:['我国国内人口迁移以中西部流向东部沿海、农村流向城市为主。','对迁出地：缓解人地压力、增加汇款收入，但造成人才流失与留守问题。','对迁入地：提供劳动力、促进经济发展，但增加就业、住房与公共服务压力。'],
+   advanced:{formula:'迁移意愿 = 迁入地拉力 − 迁出地推力 − 迁移障碍', note:'距离、语言文化、政策制度和交通成本构成迁移障碍。', source:'通识参照：《人口地理学》人口迁移章节。'},
+   related:['southasia','yangtze-delta']},
+  {id:'yangtze-delta', name:'长三角城市群', lat:31.2, lon:121.5, sub:'population', image:'yangtze',
+   school:['河口冲积平原地形平坦，河海联运便利，城市密集。','产业、人口与基础设施沿交通线和水源地集聚，形成等级分明的城市体系。','城市等级越高，服务范围越大、数量越少。'],
+   advanced:{formula:'城市等级越高，服务范围越大，数量越少', note:'城市群内部存在分工协作；交通条件决定城市之间的联系强度。', source:'通识参照：《城市地理学》城市体系章节。'},
+   related:['europe','yangtze-indust']},
+  {id:'europe', name:'西欧城市群', lat:51.2, lon:4.2, sub:'population', image:'europe',
+   school:['平原广阔，气候温和，河运与海运发达，城市和工业密集。','城市之间通过交通网络共享市场、劳动力和基础设施。','高等级城市服务范围更大，等级越低数量越多。'],
+   advanced:{formula:'城市等级体系：中心地 + 服务范围 + 门槛人口', note:'交通改善会扩大城市服务范围，也可能改变城市等级格局。', source:'通识参照：《城市地理学》中心地理论章节。'},
+   related:['yangtze-delta','dairy']},
+  {id:'palace', name:'北京故宫', lat:39.916, lon:116.39, sub:'population', image:'palace',
+   school:['故宫位于北京中轴线核心，宫殿沿南北轴线对称展开。','前朝后寝、宫城居中，体现传统城市规划中的等级秩序。','建筑布局反映礼制、土地利用与空间功能分区。'],
+   advanced:{formula:'空间结构：轴线 · 对称 · 功能分区 · 等级秩序', note:'城市内部土地利用受历史、礼制、交通和功能需求共同影响。', source:'通识参照：《城市地理学》城市内部空间结构章节。'},
+   related:['wall','yangtze-delta']},
+  {id:'wall', name:'万里长城', lat:40.43, lon:116.57, sub:'population', image:'wall',
+   school:['长城多沿山脊线修建，依托山地地形形成防御屏障。','它也是古代农牧交错带、交通线和文化交流的重要地理界线。','山脊线常与分水岭、视野控制点和地形屏障相重合。'],
+   advanced:{formula:'山脊线 → 分水岭 · 视野控制点 · 地形屏障', note:'人文工程选址常与地形要素结合；山脊既限制交通，又便于瞭望和防守。', source:'通识参照：《人文地理学》军事与聚落选址章节。'},
+   related:['palace','loess']},
+
+  /* ---- 人文地理 · 农业 ---- */
+  {id:'rice', name:'亚洲水稻种植业', lat:22.0, lon:100.0, sub:'agri', image:'ganges',
+   school:['分布在东亚、东南亚、南亚季风区，雨热同期，灌溉水源充足。','特点：小农经营、单产高、商品率低、机械化水平低、水利工程量大。','劳动力丰富、种植历史悠久是重要区位条件。'],
+   advanced:{formula:'农业区位：气候 · 地形 · 土壤 · 水源 · 市场 · 交通 · 劳动力 · 技术', note:'自然因素相对稳定，市场、交通和技术变化更快，主导区位会随时代改变。', source:'通识参照：《农业地理学》季风水田农业章节。'},
+   related:['pampas','dairy','mixed']},
+  {id:'pampas', name:'潘帕斯大牧场放牧业', lat:-35.0, lon:-62.0, sub:'agri', image:'pampas',
+   school:['阿根廷潘帕斯草原气候温和、草类茂盛，地广人稀。','生产规模大、专业化程度高、商品率高，牛肉出口世界著名。','改善交通与冷藏保鲜技术，是牧产品进入国际市场的关键。'],
+   advanced:{formula:'大牧场放牧业：草场规模 × 载畜量 × 外运效率', note:'牧场区位受草场质量、土地成本、交通距离和市场价格共同影响。', source:'通识参照：《农业地理学》大牧场放牧业章节。'},
+   related:['steppe','rice','commodity']},
+  {id:'dairy', name:'西欧乳畜业', lat:52.0, lon:5.5, sub:'agri', image:'pasture',
+   school:['西欧温带海洋性气候温凉湿润，利于多汁牧草生长。','城市密集、乳制品市场需求量大，乳畜业面向城市市场布局。','集约化程度高，饲料供应与市场距离是两大区位因素。'],
+   advanced:{formula:'乳畜区位：饲料供应 + 市场距离', note:'鲜奶易腐，乳畜场多靠近消费市场；交通与冷链扩大了供应半径。', source:'通识参照：《农业地理学》乳畜业章节。'},
+   related:['europe','pasture','rice']},
+  {id:'mixed', name:'墨累—达令混合农业', lat:-34.0, lon:141.0, sub:'agri', image:'artesian',
+   school:['澳大利亚墨累—达令盆地种植小麦与牧羊结合，形成良性农业生态系统。','可根据市场价格调整种养比例，生产灵活、抗风险能力强。','盆地位于大分水岭雨影区，灌溉水源不足是主要限制因素。'],
+   advanced:{formula:'混合农业：种养互补 → 秸秆饲料 · 羊粪肥田 · 轮作恢复地力', note:'农业可持续发展要求经济收益、生态保护与就业机会兼顾。', source:'通识参照：《农业地理学》混合农业章节。'},
+   related:['artesian','pampas']},
+  {id:'commodity', name:'美国商品谷物农业', lat:41.0, lon:-94.0, sub:'agri', image:'northeast',
+   school:['美国中部平原地广人稀，地势平坦、土壤肥沃，适合大规模机械化。','生产规模大、机械化程度高、商品率高，主产小麦、玉米和大豆。','交通便利、工业基础好为农业机械与化肥供应提供支撑。'],
+   advanced:{formula:'商品率 = 商品产量 / 总产量', note:'商品农业以市场为导向，规模与机械化是提高商品率的主要途径。', source:'通识参照：《农业地理学》商品谷物农业章节。'},
+   related:['northeast','pampas','blacksoil']},
+  {id:'plantation', name:'东南亚种植园农业', lat:3.0, lon:102.0, sub:'agri', image:'amazon',
+   school:['热带地区单一经营热带经济作物，如橡胶、油棕、椰子、咖啡。','种植园规模大、商品率高，多依托外资与国际市场。','地处热带雨林与热带季风气候，水热条件优越。'],
+   advanced:{formula:'种植园区位：热带气候 + 廉价劳动力 + 国际市场 + 海运条件', note:'单一作物结构容易受国际价格波动冲击，需多元化经营。', source:'通识参照：《农业地理学》热带种植园章节。'},
+   related:['rainforest','indonesia']},
+
+  /* ---- 人文地理 · 工业 ---- */
+  {id:'ruhr', name:'鲁尔区传统工业区', lat:51.4, lon:7.0, sub:'industry', image:'ruhr',
+   school:['依托当地煤炭与铁矿、莱茵河水运和广阔市场，发展钢铁、煤炭、机械、化工。','20 世纪后半叶面临资源枯竭、设备老化、污染严重、结构单一的问题。','整治方向：调整产业结构、发展新兴工业与第三产业、治理污染、完善交通。'],
+   advanced:{formula:'工业区位：原料 · 动力 · 劳动力 · 市场 · 交通 · 技术 · 环境', note:'原料与动力影响减弱，市场、交通、技术与环境因素影响增强。', source:'通识参照：《工业地理学》传统工业区章节。'},
+   related:['silicon','liaozhongnan','yangtze-indust']},
+  {id:'silicon', name:'美国硅谷高技术工业区', lat:37.4, lon:-121.9, sub:'industry', image:'silicon',
+   school:['位于旧金山以南，依托斯坦福大学等科研机构，微电子与信息技术集聚。','高技术工业区位看重人才、创新环境、信息通达度与宜居条件。','气候宜人、机场高速完善、风险投资密集，是硅谷形成的重要条件。'],
+   advanced:{formula:'技术导向型工业：知识与人才 > 原料与能源', note:'高技术产品更新快，研发投入与协作网络比传统成本更重要。', source:'通识参照：《工业地理学》高技术产业区章节。'},
+   related:['ruhr','yangtze-indust']},
+  {id:'yangtze-indust', name:'长三角综合性工业基地', lat:31.0, lon:121.0, sub:'industry', image:'yangtze',
+   school:['我国规模最大的综合性工业基地，门类齐全、技术力量强、市场广阔。','能源与原料对外依存度高，近年向高端制造与现代服务业升级。','沿江沿海的港口与交通网络是工业布局的基础条件。'],
+   advanced:{formula:'工业集聚：共用基础设施 · 协作交流 · 降低运输与能耗', note:'过度集聚导致地价上涨、污染集中时，工业会出现分散与转移。', source:'通识参照：《工业地理学》工业集聚与分散章节。'},
+   related:['ruhr','pearl','yangtze-delta']},
+  {id:'pearl', name:'珠三角外向型工业区', lat:22.5, lon:113.5, sub:'industry', image:null,
+   school:['毗邻港澳、侨乡优势、改革开放政策与廉价劳动力，早期发展“三来一补”。','产品面向出口，产业链协作紧密，城市化推进快。','当前面临土地紧张、劳动力成本上升压力，向高端制造与自主品牌转型。'],
+   advanced:{formula:'产业转移推力：成本上升 · 政策变化 · 环境标准提高', note:'转出地腾笼换鸟，迁入地承接产业但需防范低端锁定与污染转移。', source:'通识参照：《工业地理学》产业转移章节。'},
+   related:['yangtze-indust','japan']},
+  {id:'japan', name:'日本太平洋沿岸工业带', lat:35.0, lon:137.0, sub:'industry', image:null,
+   school:['国内资源贫乏，依托优良港湾进口原料、出口工业品，形成加工贸易型经济。','工业集中在太平洋沿岸与濑户内海沿岸，便于港口集散。','沿海布局受地价、环境与用地空间限制，产业逐步向内陆与海外转移。'],
+   advanced:{formula:'临海型工业：原料进口 + 产品出口 → 港口区位优先', note:'海运条件改善后，原料地对工厂区位的影响相对减弱。', source:'通识参照：《工业地理学》临海型布局章节。'},
+   related:['pearl','ruhr']},
+  {id:'liaozhongnan', name:'辽中南重工业基地', lat:41.5, lon:123.0, sub:'industry', image:null,
+   school:['煤铁资源丰富、铁路与港口便利，历史上以钢铁、机械、化工为主。','面临资源枯竭、设备老化、结构单一与环境压力，属典型振兴型工业区。','改造路径与鲁尔区相似：调整结构、技术改造、发展新兴产业与服务业。'],
+   advanced:{formula:'资源型城市生命周期：起步 → 成长 → 转型 → 再生', note:'资源枯竭后能否再生，取决于产业多元与创新投入。', source:'通识参照：《工业地理学》资源型区域转型章节。'},
+   related:['ruhr','northeast']},
+
+  /* ---- 人文地理 · 交通商业 ---- */
+  {id:'port-shanghai', name:'上海港', lat:31.2, lon:121.8, sub:'transport', image:'yangtze',
+   school:['河海联运枢纽，依托长江黄金水道与长三角广阔腹地。','港口区位看水域条件（水深、避风、不淤不冻）与陆域条件（地形、腹地、集散交通）。','港口与城市相互促进：港口带动贸易，城市支撑港口发展。'],
+   advanced:{formula:'港口价值：水域条件 × 陆域条件 × 经济腹地', note:'腹地范围与经济水平决定港口吞吐量等级。', source:'通识参照：《交通地理学》港口区位章节。'},
+   related:['singapore','yangtze-delta']},
+  {id:'singapore', name:'新加坡港', lat:1.35, lon:103.8, sub:'transport', image:'ocean',
+   school:['地处马六甲海峡咽喉位置，是国际航运中转枢纽。','港阔水深、避风条件好，依托城市提供金融、物流与补给服务。','海峡与运河是世界海洋运输的关键节点。'],
+   advanced:{formula:'交通枢纽：线路交汇 × 中转效率 × 服务能力', note:'交通线布局受自然条件制约，由社会经济需求主导，技术克服自然障碍。', source:'通识参照：《交通地理学》枢纽城市章节。'},
+   related:['port-shanghai','malacca']},
+
+  /* ---- 区域地理 · 中国地理 ---- */
+  {id:'northeast', name:'东北平原商品粮基地', lat:47.0, lon:130.0, sub:'china', image:'northeast',
+   school:['我国最大的商品粮基地，黑土肥沃、耕地连片，适合大规模机械化。','主产小麦、玉米、大豆、水稻，一年一熟，热量是主要限制因素。','黑土保护与湿地保护是农业可持续发展的重点。'],
+   advanced:{formula:'商品粮基地条件：耕地规模 · 单产 · 商品率 · 机械化水平', note:'余粮外调能力受人口密度与加工消耗影响。', source:'通识参照：《中国地理》东北区章节。'},
+   related:['blacksoil','commodity','liaozhongnan']},
+  {id:'huanghuaihai', name:'华北平原', lat:36.0, lon:115.0, sub:'china', image:null,
+   school:['我国第二大平原，旱作农业为主，主产小麦、玉米、棉花。','水资源紧张是突出问题，春旱、盐碱化与风沙多发。','灌溉需井灌井排、地膜覆盖与种植耐盐作物相结合。'],
+   advanced:{formula:'盐碱化成因：蒸发旺盛 + 地下水位高 + 不合理灌溉', note:'大水漫灌只灌不排，会使盐分向地表积聚。', source:'通识参照：《中国地理》华北区章节。'},
+   related:['xinjiang','loess']},
+  {id:'xinjiang', name:'新疆绿洲农业', lat:41.0, lon:84.0, sub:'china', image:'tarim',
+   school:['深居内陆，气候干旱，农业集中在山麓绿洲与河流沿岸。','依靠高山冰雪融水与地下水灌溉，长绒棉、瓜果品质优良。','光照充足、昼夜温差大有利于糖分积累，水资源是发展上限。'],
+   advanced:{formula:'绿洲农业：水源主导，光热为优势', note:'干旱区农业规模受可利用水量限制，节水灌溉是关键。', source:'通识参照：《中国地理》西北区章节。'},
+   related:['tarim','mongolia','desert-control']},
+  {id:'qingzang', name:'青藏高原高寒牧业', lat:32.0, lon:90.0, sub:'china', image:'tibet',
+   school:['海拔高、气温低、空气稀薄，形成高寒环境。','农业以河谷农业（青稞、小麦）和高寒畜牧业（牦牛、藏绵羊）为主。','生态脆弱，草场退化与冻土工程是开发中的主要约束。'],
+   advanced:{formula:'高原农业：热量为限制因子，光照为优势条件', note:'河谷地带海拔较低、热量较好、水源充足，适合耕作。', source:'通识参照：《中国地理》青藏区章节。'},
+   related:['tibet','vertical']},
+  {id:'sichuan', name:'四川盆地', lat:30.5, lon:105.5, sub:'china', image:'sichuan',
+   school:['盆地地形四周高、中间低，紫色土肥沃，亚热带季风气候湿润。','丘陵与平原相间，水田农业发达，人口与城市密集。','地形封闭，多云雾、日照偏少；对外交通历史上受山地阻隔。'],
+   advanced:{formula:'盆地气候：地形闭塞 → 气流不畅 → 湿度与云雾偏高', note:'盆地对气流的阻滞作用会改变气温与降水的局部分布。', source:'通识参照：《中国地理》西南区章节。'},
+   related:['guizhou','loess','rice']},
+  {id:'mongolia', name:'内蒙古高原', lat:43.0, lon:112.0, sub:'china', image:'mongolia',
+   school:['我国主要牧区，温带草原广布，草场随降水自东向西递减。','游牧与定居轮牧结合，畜牧业是传统支柱产业。','过度放牧与气候波动会导致草场退化、沙化。'],
+   advanced:{formula:'载畜量需与草场生产力动态匹配', note:'退耕还林还草、舍饲半舍饲是草原恢复的主要途径。', source:'通识参照：《中国地理》内蒙古区章节。'},
+   related:['steppe','xinjiang','shelterbelt']},
+
+  /* ---- 区域地理 · 世界地理 ---- */
+  {id:'indonesia', name:'东南亚群岛', lat:-2.0, lon:110.0, sub:'world', image:'amazon',
+   school:['群岛国家地处板块交界，火山地震活动频繁。','热带雨林气候湿热，种植园农业与旅游业发达。','海域与海峡是国际航运与渔业的重要通道。'],
+   advanced:{formula:'岛国地理：资源与区位决定经济结构', note:'面积小、市场有限，外向型经济对海运与国际市场依赖高。', source:'通识参照：《世界地理》东南亚章节。'},
+   related:['plantation','malacca']},
+  {id:'africa-sahel', name:'撒哈拉以南非洲', lat:5.0, lon:25.0, sub:'world', image:'sahara',
+   school:['高原为主，热带草原广布，干湿季分明。','经济多为单一商品经济，出口农矿原料，进口工业制成品。','人口增长快，面临粮食短缺、荒漠化与贫困相互交织的问题。'],
+   advanced:{formula:'单一经济脆弱性：产品结构单一 × 国际价格波动', note:'发展出路在于农产品深加工、产业多元化与基础设施改善。', source:'通识参照：《世界地理》撒哈拉以南非洲章节。'},
+   related:['savanna','sahara']},
+  {id:'egypt', name:'埃及与尼罗河', lat:26.0, lon:30.0, sub:'world', image:'ocean',
+   school:['尼罗河纵贯全境，人口与农业集中在河谷与三角洲。','阿斯旺大坝兼具防洪、发电、灌溉效益，也带来下游淤积减少与盐碱化。','苏伊士运河沟通地中海与红海，是国际航运要道。'],
+   advanced:{formula:'流域开发：防洪 · 发电 · 灌溉 · 航运 · 生态综合权衡', note:'大型工程需同时评估上下游水文、生态与移民影响。', source:'通识参照：《世界地理》埃及章节。'},
+   related:['nile','malacca']},
+  {id:'brazil', name:'巴西高原与雨林', lat:-15.0, lon:-50.0, sub:'world', image:'amazon',
+   school:['巴西高原起伏和缓，热带雨林与热带草原气候并存。','咖啡、大豆、铁矿出口量大，城市化水平较高。','雨林保护与经济开发之间的矛盾是全球关注的环境议题。'],
+   advanced:{formula:'资源出口型经济需提升加工与附加值', note:'比较优势会随技术、成本与市场变化而转移。', source:'通识参照：《世界地理》巴西章节。'},
+   related:['amazon','rainforest-guard']},
+  {id:'australia', name:'澳大利亚大陆', lat:-25.0, lon:134.0, sub:'world', image:'artesian',
+   school:['南半球国家，中西部沙漠与草原广布，东部大分水岭迎风坡降水较多。','混合农业与牧羊业发达，矿产大量出口，人口集中在东南沿海。','物种演化孤立，保留了袋鼠、考拉等特有动物。'],
+   advanced:{formula:'人口城市多分布在气候适宜、交通便利的沿海地带', note:'内陆干旱区承载力低，是人口稀疏的主要原因。', source:'通识参照：《世界地理》澳大利亚章节。'},
+   related:['mixed','artesian']},
+  {id:'russia', name:'西伯利亚', lat:60.0, lon:100.0, sub:'world', image:null,
+   school:['俄罗斯亚洲部分，亚寒带针叶林广布，气候寒冷漫长。','资源（森林、矿产、水能）丰富，但人口稀疏、开发难度大。','交通以铁路为主，东西向联系依赖西伯利亚大铁路。'],
+   advanced:{formula:'寒冷区开发：资源优势与成本约束并存', note:'冻土、低温与距离市场遥远，是西伯利亚开发的主要障碍。', source:'通识参照：《世界地理》俄罗斯章节。'},
+   related:['rainforest','russia']},
+  {id:'india', name:'印度半岛', lat:21.0, lon:78.0, sub:'world', image:'ganges',
+   school:['热带季风气候，旱雨两季分明，农业受季风进退制约。','人口众多，软件与服务外包产业在世界占有一席之地。','半岛两侧沿海平原降水较多，德干高原内部较干燥。'],
+   advanced:{formula:'季风农业：降水变率大 → 灌溉与防灾体系要求高', note:'西南季风强弱直接影响印度粮食产量与旱涝灾害。', source:'通识参照：《世界地理》印度章节。'},
+   related:['southasia','ganges']},
+
+  /* ---- 国家安全 · 资源与能源 ---- */
+  {id:'changlu', name:'长芦盐场', lat:39.0, lon:117.7, sub:'resource', image:'changlu',
+   school:['位于渤海湾西岸，淤泥质海岸平坦开阔，利于开辟盐田。','春秋季降水少、晴天多、多大风，蒸发旺盛，利于晒盐。','盐场需要平坦滩涂、便捷引海水条件和较稳定的蒸发环境。'],
+   advanced:{formula:'晒盐条件：E > P · 滩地平 · 晴天多 · 风向稳定', note:'E 为蒸发量，P 为降水量；海滩坡度越缓，越容易留存卤水并逐步结晶。', source:'通识参照：《海洋资源开发》海盐生产章节。'},
+   related:['budai','yinggehai','huaibei']},
+  {id:'budai', name:'布袋盐场', lat:23.15, lon:120.12, sub:'resource', image:'budai',
+   school:['位于台湾岛西南沿海，地形平坦，沙滩与滩涂开阔。','西南季风影响下晴天较多、日照充足，蒸发条件较好。','历史上是台湾重要海盐产区，现多转为文化与观光盐田。'],
+   advanced:{formula:'海水蒸发 → 卤水浓缩 → 结晶成盐', note:'盐田通常分为蒸发池与结晶池；浓度梯度控制卤水结晶过程。', source:'通识参照：《海洋资源开发》海盐生产章节。'},
+   related:['changlu','yinggehai']},
+  {id:'yinggehai', name:'莺歌海盐场', lat:18.52, lon:108.72, sub:'resource', image:'yinggehai',
+   school:['位于海南岛西南沿海，纬度低、气温高，蒸发旺盛。','地处背风一侧，晴天较多，沿海滩涂平坦广阔。','盐田沿海岸展开，可直接引海水晒盐。'],
+   advanced:{formula:'盐度随蒸发量增加而升高', note:'温度高、风速大、降水少都会加快海水浓缩，缩短结晶周期。', source:'通识参照：《水文学》海水盐度章节。'},
+   related:['changlu','budai']},
+  {id:'huaibei', name:'淮北盐场', lat:34.8, lon:119.2, sub:'resource', image:'huaibei',
+   school:['位于江苏北部黄海沿岸，属于传统淮盐产区。','淤泥质海岸宽阔平坦，雨日较少，适合大规模滩晒。','古代“淮南之盐煎，淮北之盐晒”，淮北以晒盐工艺为主。'],
+   advanced:{formula:'盐田面积 × 蒸发效率 → 原盐产量', note:'生产规模受海岸空间、气候、卤水管理和盐业技术共同影响。', source:'通识参照：《中国经济地理》沿海盐业章节。'},
+   related:['changlu','budai']},
+
+  /* ---- 国家安全 · 生态保护 ---- */
+  {id:'rainforest-guard', name:'热带雨林保护', lat:-4.0, lon:-63.0, sub:'ecology', image:'amazon',
+   school:['雨林是碳汇、基因库与气候调节器，破坏后恢复难度大。','保护措施包括划定自然保护区、限制砍伐、发展可持续采伐与生态旅游。','雨林火灾与刀耕火种会加剧碳释放和生物多样性损失。'],
+   advanced:{formula:'碳汇能力 ∝ 植被生物量 × 覆盖面积 × 生长速率', note:'保护森林是减缓全球变暖的重要自然方案。', source:'通识参照：《生态学》生物多样性保护章节。'},
+   related:['rainforest','brazil','wetland-guard']},
+  {id:'shelterbelt', name:'三北防护林', lat:42.0, lon:110.0, sub:'ecology', image:'mongolia',
+   school:['防护林带可降低近地面风速、固定沙丘、减轻风沙危害。','我国三北工程横跨西北、华北、东北，是荒漠化治理的主体工程。','林带需与草场恢复、合理用水和控制载畜量配合见效。'],
+   advanced:{formula:'防风效能：林带结构 × 高度 × 疏透度', note:'疏透结构林带既能防风又不至于在背风侧形成涡流。', source:'通识参照：《林学》农田防护林章节。'},
+   related:['steppe','mongolia','desert-control']},
+  {id:'desert-control', name:'西北荒漠化治理', lat:38.0, lon:80.0, sub:'ecology', image:'tarim',
+   school:['荒漠化自然原因是气候干旱、大风频繁、沙质沉积物丰富；人为原因是过度樵采、放牧、开垦与水资源利用不当。','措施：退耕还林还草、封沙育草、草方格沙障、合理分配水资源、生态移民。','治理需与当地产业转型和人口承载力相匹配。'],
+   advanced:{formula:'荒漠化逆转：植被覆盖 + 水分保障 + 人为扰动降低', note:'生态修复是长期过程，植被恢复后仍需持续管护。', source:'通识参照：《自然地理学》荒漠化防治章节。'},
+   related:['sandstorm','tarim','shelterbelt']},
+  {id:'wetland-guard', name:'湿地保护', lat:29.0, lon:116.5, sub:'ecology', image:'ganges',
+   school:['湿地承担调蓄洪水、净化水质、保护栖息地和碳汇功能。','退耕还湿、生态补水与控制污染是主要保护措施。','湿地萎缩会加剧洪涝、降低生物多样性并削弱碳汇。'],
+   advanced:{formula:'湿地面积与水文节律直接相关', note:'维持季节性水位波动，是保障湿地生态功能的关键。', source:'通识参照：《生态学》湿地保护章节。'},
+   related:['wetland','rainforest-guard']},
+
+  /* ---- 国家安全 · 海洋权益 ---- */
+  {id:'hokkaido', name:'北海道渔场', lat:42.0, lon:145.0, sub:'ocean', image:'ocean',
+   school:['日本暖流与千岛寒流交汇，海水搅动强，营养盐上泛，浮游生物繁盛。','寒暖流交汇是世界大渔场形成的典型条件之一。','渔场资源可持续利用受捕捞强度、污染与洋流变化影响。'],
+   advanced:{formula:'寒暖流交汇 → 水层搅动 → 营养盐上泛 → 饵料丰富', note:'上升流海区（如秘鲁渔场）同样能形成高生产力海域。', source:'通识参照：《海洋资源学》渔场形成章节。'},
+   related:['peru','malacca']},
+  {id:'newfoundland', name:'纽芬兰渔场', lat:47.0, lon:-55.0, sub:'ocean', image:'ocean',
+   school:['墨西哥湾暖流与拉布拉多寒流交汇，历史上是世界著名渔场。','过度捕捞使资源大幅衰退，现已实施禁渔与养护措施。','渔场兴衰既是海洋资源问题，也关系到沿海社区生计。'],
+   advanced:{formula:'资源可持续产量受补充量与捕捞量平衡制约', note:'捕捞量长期超过种群补充能力，会造成资源枯竭。', source:'通识参照：《海洋资源学》渔业养护章节。'},
+   related:['hokkaido','gulf-cur']},
+  {id:'malacca', name:'马六甲海峡', lat:2.5, lon:101.5, sub:'ocean', image:'ocean',
+   school:['沟通太平洋与印度洋的咽喉航道，是东亚能源与贸易进口的关键节点。','海峡宽度有限、航运繁忙，海洋安全与航道保护地位重要。','沿海国家依据国际法享有领海、专属经济区与大陆架权益。'],
+   advanced:{formula:'领海 12 海里 · 专属经济区 200 海里', note:'大陆架是陆地自然延伸；海洋权益包括资源、科研、环保与安全管辖权。', source:'通识参照：《海洋法》海域划分章节。'},
+   related:['singapore','indonesia']}
 ];
 
+/* ===== 洋流 ===== */
 const CURRENTS = [
-  {
-    id:'gulf', name:'墨西哥湾暖流', type:'warm', color:'#f87171', lat:35.0, lon:-70.0,
-    path:[[25,-80],[35,-70],[42,-55],[50,-35]],
-    school:['北大西洋西部强大暖流，把低纬热量向高纬输送。','暖流对西欧气候有增温增湿作用，也影响航运与渔场。','它属于北大西洋副热带环流的西部边界流。'],
-    advanced:{formula:'地转流 v = (1 / ρf) · ∂p/∂n', note:'海面倾斜与密度差异形成压强梯度力，科里奥利力与之平衡，维持稳定海流。', source:'通识参照：《海洋学》风生环流与地转流章节。'},
-    related:['northatlantic','labrador']
-  },
-  {
-    id:'northatlantic', name:'北大西洋暖流', type:'warm', color:'#fb923c', lat:58.0, lon:-20.0,
-    path:[[50,-35],[58,-20],[62,-5]],
-    school:['墨西哥湾暖流的延续，向东流向欧洲西北沿岸。','暖流使西欧冬季相对温和，海洋性气候更为明显。','暖流与高纬冷水交汇，也容易形成海雾。'],
-    advanced:{formula:'热量输送：低纬 → 高纬，海流调节沿岸气温', note:'洋流输送的潜热与显热会改变大气下垫面温度，进而影响天气和气候。', source:'通识参照：《气象学与气候学》洋流与气候章节。'},
-    related:['gulf','labrador']
-  },
-  {
-    id:'labrador', name:'拉布拉多寒流', type:'cold', color:'#38bdf8', lat:52.0, lon:-55.0,
-    path:[[60,-65],[52,-55],[45,-50]],
-    school:['从北冰洋和加拿大高纬海域向南流动，水温较低。','寒流与墨西哥湾暖流交汇，形成纽芬兰附近渔场。','冷海水下沉能力较强，也会影响海雾与航运。'],
-    advanced:{formula:'寒暖流交汇 → 营养盐上泛 → 渔场形成', note:'交汇区水温梯度大，海水搅动强，利于浮游生物繁殖。', source:'通识参照：《海洋资源学》渔场形成章节。'},
-    related:['gulf','california']
-  },
-  {
-    id:'california', name:'加利福尼亚寒流', type:'cold', color:'#22d3ee', lat:30.0, lon:-118.0,
-    path:[[40,-125],[30,-118],[20,-115]],
-    school:['沿北美西岸向南流动，属于副热带环流东部寒流。','寒流降温减湿，使沿岸多雾、夏季凉爽，沙漠气候向海岸延伸。','离岸风引发的上升流带来营养盐。'],
-    advanced:{formula:'离岸风 → 表层水离岸 → 深层水补偿上升', note:'上升流把深层营养盐带到表层，促进浮游生物和渔业资源发育。', source:'通识参照：《海洋学》沿岸上升流章节。'},
-    related:['peru','benguela']
-  },
-  {
-    id:'perucurrent', name:'秘鲁寒流', type:'cold', color:'#0ea5e9', lat:-20.0, lon:-75.0,
-    path:[[-10,-80],[-20,-75],[-35,-73]],
-    school:['东南太平洋最重要的寒流之一，沿南美西岸向北流动。','上升补偿流带来丰富营养盐，形成著名渔场。','寒流使沿岸气候干燥，阿塔卡马沙漠延伸至海边。'],
-    advanced:{formula:'上升流强度与离岸风、海流涡度相关', note:'海流异常变化会影响鱼群分布和沿岸生态，厄尔尼诺年尤其明显。', source:'通识参照：《海洋学》厄尔尼诺与上升流章节。'},
-    related:['california','benguela']
-  },
-  {
-    id:'benguela', name:'本格拉寒流', type:'cold', color:'#0891b2', lat:-25.0, lon:10.0,
-    path:[[-15,12],[-25,10],[-35,8]],
-    school:['沿非洲西南岸向北流动，是南大西洋副热带环流的一部分。','寒流降温减湿，沿岸形成干旱荒漠和多雾海岸。','上升流带来营养盐，支撑沿岸渔业。'],
-    advanced:{formula:'寒流 → 近海面空气冷却 → 大气稳定 · 少对流', note:'冷下垫面使近地面空气稳定，对流受抑制，降水减少。', source:'通识参照：《自然地理学》寒流对气候影响章节。'},
-    related:['perucurrent','westaustralia']
-  },
-  {
-    id:'agulhas', name:'厄加勒斯暖流', type:'warm', color:'#f97316', lat:-35.0, lon:25.0,
-    path:[[-25,35],[-35,25],[-40,18]],
-    school:['沿非洲东南岸向南流动，来自印度洋低纬暖水。','暖流增温增湿，对南非东南沿岸气候有明显影响。','它是印度洋西部边界流的重要组成部分。'],
-    advanced:{formula:'西部边界流通常流速快、水量集中', note:'大洋西岸受信风、环流结构和海底地形共同约束，海流往往更强劲。', source:'通识参照：《海洋学》大洋表层环流章节。'},
-    related:['westaustralia','eastaus']
-  },
-  {
-    id:'westaustralia', name:'西澳大利亚寒流', type:'cold', color:'#06b6d4', lat:-30.0, lon:112.0,
-    path:[[-20,110],[-30,112],[-38,115]],
-    school:['沿澳大利亚西岸向北流动，水温较低。','寒流降温减湿，使澳大利亚西部沿岸气候干旱。','沿岸上升流与荒漠景观和渔场资源密切相关。'],
-    advanced:{formula:'大洋东部寒流多与副热带高压、离岸风相伴', note:'高压控制下沉气流干燥，离岸风加强表层水离开海岸。', source:'通识参照：《世界地理》洋流分布章节。'},
-    related:['benguela','eastaus']
-  },
-  {
-    id:'eastaus', name:'东澳大利亚暖流', type:'warm', color:'#fb7185', lat:-30.0, lon:153.0,
-    path:[[-20,155],[-30,153],[-38,150]],
-    school:['沿澳大利亚东岸向南流动，属于南太平洋副热带环流。','暖流增温增湿，使东岸湿润气候更明显。','与沿岸地形配合，影响东部降水和植被分布。'],
-    advanced:{formula:'暖湿气流受地形抬升 → 迎风坡降水', note:'海流提供水汽和热量，地形进一步强化迎风坡降雨。', source:'通识参照：《自然地理学》气候形成因子章节。'},
-    related:['agulhas','westaustralia']
-  },
-  {
-    id:'antarc', name:'南极绕极流', type:'cold', color:'#94a3b8', lat:-60.0, lon:0.0,
-    path:[[-60,-180],[-60,-120],[-60,-60],[-60,0],[-60,60],[-60,120],[-60,180]],
-    school:['环绕南极大陆自西向东流动，是世界上规模最大的洋流之一。','西风驱动海水环绕南极流动，隔离了南极与低纬热量交换。','它连接三大洋，对全球海洋环流和气候有重要意义。'],
-    advanced:{formula:'西风漂流 → 环南极输送 → 全球大洋连通', note:'绕极流通道少岛屿阻挡，西风和海流可以形成连续环流。', source:'通识参照：《海洋学》南极绕极流章节。'},
-    related:['perucurrent','westaustralia']
-  },
-  {
-    id:'kuroshio-current', name:'黑潮暖流', type:'warm', color:'#ef4444', lat:30.0, lon:135.0,
-    path:[[22,122],[28,130],[34,140]],
-    school:['西北太平洋强劲暖流，沿台湾东岸和日本南岸向东北流动。','暖流增温增湿，影响日本气候、渔场和海雾分布。','它是北太平洋副热带环流的西部边界流。'],
-    advanced:{formula:'暖流流速快、路径稳定，能量向高纬输送', note:'黑潮水温、盐度和流速变化会影响邻近海域生态与渔业。', source:'通识参照：《海洋学》西边界流章节。'},
-    related:['gulf','eastaus']
-  },
-  {
-    id:'southeqind', name:'南印度洋赤道暖流', type:'warm', color:'#fbbf24', lat:-15.0, lon:85.0,
-    path:[[-15,70],[-15,85],[-15,100]],
-    school:['受东南信风驱动，在南印度洋低纬自东向西流动。','暖流把低纬热量和水汽输送到沿岸岛屿与大陆。','它与南赤道暖流、马达加斯加暖流和西风漂流构成南印度洋环流。'],
-    advanced:{formula:'信风驱动表层海水 → 形成风海流', note:'海流方向受盛行风、地转偏向力和海陆轮廓共同约束。', source:'通识参照：《海洋学》信风与风海流章节。'},
-    related:['agulhas','antarc']
-  }
+  {id:'gulf-cur', name:'墨西哥湾暖流', type:'warm', color:'#f87171', lat:35.0, lon:-70.0,
+   path:[[25,-80],[35,-70],[42,-55],[50,-35]],
+   school:['北大西洋西部强大暖流，把低纬热量向高纬输送。','暖流对西欧气候有增温增湿作用，也影响航运与渔场。','它属于北大西洋副热带环流的西部边界流。'],
+   advanced:{formula:'地转流 v = (1 / ρf) · ∂p/∂n', note:'海面倾斜与密度差异形成压强梯度力，科里奥利力与之平衡，维持稳定海流。', source:'通识参照：《海洋学》风生环流与地转流章节。'},
+   related:['northatlantic','labrador']},
+  {id:'northatlantic', name:'北大西洋暖流', type:'warm', color:'#fb923c', lat:58.0, lon:-20.0,
+   path:[[50,-35],[58,-20],[62,-5]],
+   school:['墨西哥湾暖流的延续，向东流向欧洲西北沿岸。','暖流使西欧冬季相对温和，海洋性气候更为明显。','暖流与高纬冷水交汇，也容易形成海雾。'],
+   advanced:{formula:'热量输送：低纬 → 高纬，海流调节沿岸气温', note:'洋流输送的潜热与显热会改变大气下垫面温度，进而影响天气和气候。', source:'通识参照：《气象学与气候学》洋流与气候章节。'},
+   related:['gulf-cur','labrador']},
+  {id:'labrador', name:'拉布拉多寒流', type:'cold', color:'#38bdf8', lat:52.0, lon:-55.0,
+   path:[[60,-65],[52,-55],[45,-50]],
+   school:['从北冰洋和加拿大高纬海域向南流动，水温较低。','寒流与墨西哥湾暖流交汇，形成纽芬兰附近渔场。','冷海水下沉能力较强，也会影响海雾与航运。'],
+   advanced:{formula:'寒暖流交汇 → 营养盐上泛 → 渔场形成', note:'交汇区水温梯度大，海水搅动强，利于浮游生物繁殖。', source:'通识参照：《海洋资源学》渔场形成章节。'},
+   related:['gulf-cur','newfoundland']},
+  {id:'california-cur', name:'加利福尼亚寒流', type:'cold', color:'#22d3ee', lat:30.0, lon:-118.0,
+   path:[[40,-125],[30,-118],[20,-115]],
+   school:['沿北美西岸向南流动，属于副热带环流东部寒流。','寒流降温减湿，使沿岸多雾、夏季凉爽，沙漠气候向海岸延伸。','离岸风引发的上升流带来营养盐。'],
+   advanced:{formula:'离岸风 → 表层水离岸 → 深层水补偿上升', note:'上升流把深层营养盐带到表层，促进浮游生物和渔业资源发育。', source:'通识参照：《海洋学》沿岸上升流章节。'},
+   related:['peru','benguela']},
+  {id:'perucurrent', name:'秘鲁寒流', type:'cold', color:'#0ea5e9', lat:-20.0, lon:-75.0,
+   path:[[-10,-80],[-20,-75],[-35,-73]],
+   school:['东南太平洋最重要的寒流之一，沿南美西岸向北流动。','上升补偿流带来丰富营养盐，形成著名渔场。','寒流使沿岸气候干燥，阿塔卡马沙漠延伸至海边。'],
+   advanced:{formula:'上升流强度与离岸风、海流涡度相关', note:'海流异常变化会影响鱼群分布和沿岸生态，厄尔尼诺年尤其明显。', source:'通识参照：《海洋学》厄尔尼诺与上升流章节。'},
+   related:['california-cur','benguela']},
+  {id:'benguela', name:'本格拉寒流', type:'cold', color:'#0891b2', lat:-25.0, lon:10.0,
+   path:[[-15,12],[-25,10],[-35,8]],
+   school:['沿非洲西南岸向北流动，是南大西洋副热带环流的一部分。','寒流降温减湿，沿岸形成干旱荒漠和多雾海岸。','上升流带来营养盐，支撑沿岸渔业。'],
+   advanced:{formula:'寒流 → 近海面空气冷却 → 大气稳定 · 少对流', note:'冷下垫面使近地面空气稳定，对流受抑制，降水减少。', source:'通识参照：《自然地理学》寒流对气候影响章节。'},
+   related:['perucurrent','westaustralia']},
+  {id:'agulhas', name:'厄加勒斯暖流', type:'warm', color:'#f97316', lat:-35.0, lon:25.0,
+   path:[[-25,35],[-35,25],[-40,18]],
+   school:['沿非洲东南岸向南流动，来自印度洋低纬暖水。','暖流增温增湿，对南非东南沿岸气候有明显影响。','它是印度洋西部边界流的重要组成部分。'],
+   advanced:{formula:'西部边界流通常流速快、水量集中', note:'大洋西岸受信风、环流结构和海底地形共同约束，海流往往更强劲。', source:'通识参照：《海洋学》大洋表层环流章节。'},
+   related:['westaustralia','eastaus']},
+  {id:'westaustralia', name:'西澳大利亚寒流', type:'cold', color:'#06b6d4', lat:-30.0, lon:112.0,
+   path:[[-20,110],[-30,112],[-38,115]],
+   school:['沿澳大利亚西岸向北流动，水温较低。','寒流降温减湿，使澳大利亚西部沿岸气候干旱。','沿岸上升流与荒漠景观和渔场资源密切相关。'],
+   advanced:{formula:'大洋东部寒流多与副热带高压、离岸风相伴', note:'高压控制下沉气流干燥，离岸风加强表层水离开海岸。', source:'通识参照：《世界地理》洋流分布章节。'},
+   related:['benguela','eastaus']},
+  {id:'eastaus', name:'东澳大利亚暖流', type:'warm', color:'#fb7185', lat:-30.0, lon:153.0,
+   path:[[-20,155],[-30,153],[-38,150]],
+   school:['沿澳大利亚东岸向南流动，属于南太平洋副热带环流。','暖流增温增湿，使东岸湿润气候更明显。','与沿岸地形配合，影响东部降水和植被分布。'],
+   advanced:{formula:'暖湿气流受地形抬升 → 迎风坡降水', note:'海流提供水汽和热量，地形进一步强化迎风坡降雨。', source:'通识参照：《自然地理学》气候形成因子章节。'},
+   related:['agulhas','westaustralia']},
+  {id:'antarc', name:'南极绕极流', type:'cold', color:'#94a3b8', lat:-60.0, lon:0.0,
+   path:[[-60,-180],[-60,-120],[-60,-60],[-60,0],[-60,60],[-60,120],[-60,180]],
+   school:['环绕南极大陆自西向东流动，是世界上规模最大的洋流之一。','西风驱动海水环绕南极流动，隔离了南极与低纬热量交换。','它连接三大洋，对全球海洋环流和气候有重要意义。'],
+   advanced:{formula:'西风漂流 → 环南极输送 → 全球大洋连通', note:'绕极流通道少岛屿阻挡，西风和海流可以形成连续环流。', source:'通识参照：《海洋学》南极绕极流章节。'},
+   related:['perucurrent','westaustralia']},
+  {id:'kuroshio', name:'黑潮暖流', type:'warm', color:'#ef4444', lat:30.0, lon:135.0,
+   path:[[22,122],[28,130],[34,140]],
+   school:['西北太平洋强劲暖流，沿台湾东岸和日本南岸向东北流动。','暖流增温增湿，影响日本气候、渔场和海雾分布。','它是北太平洋副热带环流的西部边界流。'],
+   advanced:{formula:'暖流流速快、路径稳定，能量向高纬输送', note:'黑潮水温、盐度和流速变化会影响邻近海域生态与渔业。', source:'通识参照：《海洋学》西边界流章节。'},
+   related:['gulf-cur','eastaus']},
+  {id:'southeqind', name:'南印度洋赤道暖流', type:'warm', color:'#fbbf24', lat:-15.0, lon:85.0,
+   path:[[-15,70],[-15,85],[-15,100]],
+   school:['受东南信风驱动，在南印度洋低纬自东向西流动。','暖流把低纬热量和水汽输送到沿岸岛屿与大陆。','它与南赤道暖流、马达加斯加暖流和西风漂流构成南印度洋环流。'],
+   advanced:{formula:'信风驱动表层海水 → 形成风海流', note:'海流方向受盛行风、地转偏向力和海陆轮廓共同约束。', source:'通识参照：《海洋学》信风与风海流章节。'},
+   related:['agulhas','antarc']}
 ];
 
 const stage = document.getElementById('stage');
@@ -411,25 +712,21 @@ const search = document.getElementById('search');
 const count = document.getElementById('count');
 const legend = document.getElementById('legend');
 const intro = document.getElementById('intro');
-const startBtn = document.getElementById('startBtn');
+const tree = document.getElementById('tree');
+const sidePanel = document.getElementById('sidePanel');
+const viewAtmos = document.getElementById('view-atmos');
 
-let scene, camera, renderer, controls, earth, markerGroup, atmosphereMesh, starField;
+let scene, camera, renderer, controls, earth, atmosphereMesh, starField, markerGroup;
 let placeMarkers = [];
 let currentObjects = [];
 let selectedId = null;
-let activeLayer = 'surface';
+let activeView = 'globe';
+let activeTop = 'all';
+let activeSub = null;
 let pointerDown = {x:0,y:0};
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const R = 1.3;
-
-const LAYERS = {
-  surface:{radius:4.75, cats:['landform','human','plate','salt']},
-  atmosphere:{radius:6.3, cats:['atmosphere']},
-  hydro:{radius:5.35, cats:['hydro']},
-  current:{radius:5.8, cats:['current']},
-  crust:{radius:3.1, cats:['plate','underground']}
-};
 
 function latLonToVec3(lat, lon, radius){
   const phi = (90 - lat) * Math.PI / 180;
@@ -488,6 +785,7 @@ function init(){
   buildMarkers();
   buildCurrents();
   buildLegend();
+  buildTree();
   refreshMarkers();
   bindEvents();
   animate();
@@ -508,7 +806,8 @@ function makeStars(){
 
 function buildMarkers(){
   PLACES.forEach(place=>{
-    const c = CATEGORIES[place.cat].color;
+    const top = SUBS[place.sub].top;
+    const c = TOP[top].color;
     const geo = new THREE.SphereGeometry(.028, 18, 18);
     const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(c), transparent:true, opacity:.95});
     const mesh = new THREE.Mesh(geo,mat);
@@ -546,20 +845,50 @@ function buildCurrents(){
 }
 
 function buildLegend(){
-  legend.innerHTML = Object.entries(CATEGORIES).map(([k,v])=>`<span><i class="dot" style="background:${v.color}"></i>${v.label}</span>`).join('');
+  legend.innerHTML = Object.entries(TOP).map(([k,v])=>`<span><i class="dot" style="background:${v.color}"></i>${v.label}</span>`).join('')
+    + `<span><i class="dot" style="background:#22d3ee"></i>洋流</span>`;
+}
+
+function buildTree(){
+  const subsByTop = {};
+  Object.entries(SUBS).forEach(([key,val])=>{
+    (subsByTop[val.top] = subsByTop[val.top] || []).push(key);
+  });
+  let html = '';
+  Object.entries(TOP).forEach(([top,val])=>{
+    html += `<div class="top">${val.label}</div>`;
+    subsByTop[top].forEach(sub=>{
+      const n = PLACES.filter(p=>p.sub===sub).length;
+      html += `<div class="sub" data-sub="${sub}"><i class="dot" style="background:${val.color}"></i>${SUBS[sub].label}<span class="n">${n}</span></div>`;
+    });
+  });
+  tree.innerHTML = html;
+  tree.querySelectorAll('.sub').forEach(el=>el.onclick=()=>{
+    activeSub = el.dataset.sub;
+    activeTop = SUBS[activeSub].top;
+    tree.querySelectorAll('.sub').forEach(x=>x.classList.toggle('active',x===el));
+    refreshMarkers();
+    closeDetail();
+  });
+}
+
+function matchFilters(place){
+  const top = SUBS[place.sub].top;
+  if(activeTop !== 'all' && top !== activeTop) return false;
+  if(activeSub && place.sub !== activeSub) return false;
+  const q = search.value.trim().toLowerCase();
+  if(q && ![place.name, SUBS[place.sub].label, ...(place.school||[])].join(' ').toLowerCase().includes(q)) return false;
+  return true;
 }
 
 function allVisibleItems(){
   const q = search.value.trim().toLowerCase();
-  const places = PLACES.filter(p=>{
-    const layerOk = LAYERS[activeLayer].cats.includes(p.cat);
-    const qOk = !q || [p.name,CATEGORIES[p.cat].label,...(p.school||[])].join(' ').toLowerCase().includes(q);
-    return layerOk && qOk;
-  });
+  const places = PLACES.filter(matchFilters);
   const currents = CURRENTS.filter(c=>{
-    const layerOk = activeLayer === 'current' || activeLayer === 'hydro';
-    const qOk = !q || [c.name,c.type,...(c.school||[])].join(' ').toLowerCase().includes(q);
-    return layerOk && qOk;
+    if(activeSub && activeSub !== 'hydro') return false;
+    if(activeTop !== 'all' && activeTop !== 'nature') return false;
+    if(q && ![c.name,c.type,...(c.school||[])].join(' ').toLowerCase().includes(q)) return false;
+    return true;
   });
   return {places,currents};
 }
@@ -593,20 +922,27 @@ function relatedButtons(related, type){
   return `<div class="related">${list.map(r=>`<button data-id="${r.id}" data-type="${type}">${r.name}</button>`).join('')}</div>`;
 }
 
+function breadcrumb(place){
+  const top = SUBS[place.sub].top;
+  return `${TOP[top].label} · ${SUBS[place.sub].label}`;
+}
+
 function openPlace(place){
   selectedId = place.id;
-  const cat = CATEGORIES[place.cat];
+  const top = SUBS[place.sub].top;
+  const color = TOP[top].color;
   detail.classList.add('open');
+  const img = place.image ? `<div class="img-wrap"><img class="spot-img" src="assets/geo/${place.image}.jpg" alt="${place.name}实景图" onerror="this.style.display='none'"></div><div class="img-caption">实景参考图 · 用于辅助理解地貌与人文景观</div>` : '';
   detail.innerHTML = `
     <button class="close" id="closeDetail" aria-label="关闭">×</button>
+    <div class="crumb">${breadcrumb(place)}</div>
     <div class="meta">
-      <span class="badge cat" style="border-color:${cat.color}55;color:${cat.color}">${cat.label}</span>
+      <span class="badge cat" style="border-color:${color}55;color:${color}">${TOP[top].label}</span>
       <span class="badge">${place.lat.toFixed(1)}° / ${place.lon.toFixed(1)}°</span>
     </div>
     <h2>${place.name}</h2>
-    <div class="coord">${cat.label} · 点击其他光点可切换知识点</div>
-    <div class="img-wrap"><img class="spot-img" src="assets/geo/${place.image||'ocean'}.jpg" alt="${place.name}实景图" onerror="this.style.display='none'"></div>
-    <div class="img-caption">实景参考图 · 用于辅助理解地貌与人文景观</div>
+    <div class="coord">${SUBS[place.sub].label} · 点击其他光点可切换知识点</div>
+    ${img}
     <div class="tabs">
       <button class="tab active" data-panel="school">中学要点</button>
       <button class="tab" data-panel="advanced">大学拓展</button>
@@ -632,6 +968,7 @@ function openCurrent(cur){
   detail.classList.add('open');
   detail.innerHTML = `
     <button class="close" id="closeDetail" aria-label="关闭">×</button>
+    <div class="crumb">自然地理 · 水文与水系</div>
     <div class="meta">
       <span class="badge cat" style="border-color:${cur.color}55;color:${cur.color}">洋流</span>
       <span class="badge ${typeClass}">${typeLabel}</span>
@@ -688,14 +1025,27 @@ function bindDetail(){
 function bindEvents(){
   window.addEventListener('resize', onResize);
   search.addEventListener('input', refreshMarkers);
-  document.getElementById('layerNav').addEventListener('click', e=>{
+
+  document.getElementById('viewNav').addEventListener('click', e=>{
     const btn = e.target.closest('.chip'); if(!btn) return;
-    activeLayer = btn.dataset.layer;
-    document.querySelectorAll('#layerNav .chip').forEach(x=>x.classList.toggle('active',x===btn));
-    controls.autoRotate = false;
-    refreshMarkers();
-    closeDetail();
+    activeView = btn.dataset.view;
+    document.querySelectorAll('#viewNav .chip').forEach(x=>x.classList.toggle('active',x===btn));
+    if(activeView === 'atmos'){
+      viewAtmos.classList.add('open');
+      sidePanel.style.display = 'none';
+      document.getElementById('hint').style.display = 'none';
+      document.getElementById('legend').style.display = 'none';
+    }else{
+      viewAtmos.classList.remove('open');
+      sidePanel.style.display = 'flex';
+      document.getElementById('hint').style.display = 'block';
+      document.getElementById('legend').style.display = 'grid';
+    }
   });
+
+  document.getElementById('atmosUp').onclick = ()=>{ document.querySelector('.atmos-wrap').scrollBy({top:-260, behavior:'smooth'}); };
+  document.getElementById('atmosDown').onclick = ()=>{ document.querySelector('.atmos-wrap').scrollBy({top:260, behavior:'smooth'}); };
+
   renderer.domElement.addEventListener('pointerdown', e=>{pointerDown.x=e.clientX;pointerDown.y=e.clientY});
   renderer.domElement.addEventListener('pointerup', onPick);
   startBtn.addEventListener('click', ()=>{intro.style.display='none'; controls.autoRotate=true;});
@@ -727,14 +1077,13 @@ function onPick(e){
 function onResize(){
   camera.aspect = innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+  renderer.setSize(innerWidth, innerHeight);
 }
 
 function animate(){
   requestAnimationFrame(animate);
-  const targetBase = LAYERS[activeLayer].radius;
   const fit = innerWidth < 760 ? 1.28 : 1;
-  const target = targetBase * fit;
+  const target = 4.75 * fit;
   const dist = camera.position.distanceTo(controls.target);
   if(Math.abs(dist-target)>.03){
     const dir = camera.position.clone().normalize();
@@ -744,7 +1093,7 @@ function animate(){
     const pulse = 1 + Math.sin(performance.now()/420 + i*.7)*.16;
     m.ring.scale.setScalar(pulse);
   });
-  atmosphereMesh.material.opacity = activeLayer==='atmosphere' ? .22 : .12;
+  atmosphereMesh.material.opacity = .12;
   controls.update();
   renderer.render(scene,camera);
 }
