@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>寰球星图 · 3D 地理知识点地球</title>
+<meta name="description" content="一个可旋转、可点击的 3D 地理知识点网站，覆盖地貌、大气、水文、人文与地层，附高中拓展公式。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap">
+<style>
+:root{
+  --bg:#07111f; --bg2:#0b1728; --panel:rgba(10,24,40,.78); --panel2:rgba(16,35,55,.92);
+  --line:rgba(148,197,255,.18); --text:#eaf3ff; --muted:#9db4c9; --gold:#f4d38a;
+  --sky:#7dd3fc; --green:#a3e635; --pink:#f472b6; --amber:#f59e0b; --violet:#c084fc; --cyan:#38bdf8;
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(circle at 65% 35%,#15324d 0%,#0a1828 38%,#050c16 100%)}
+#stage{position:fixed;inset:0}
+canvas{display:block}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;padding:18px 22px;pointer-events:none}
+.brand{pointer-events:auto}
+.brand .kicker{font-size:11px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+.brand h1{font-family:"Noto Serif SC",serif;font-size:26px;letter-spacing:.12em;font-weight:900;margin-top:2px}
+.brand h1 span{color:var(--gold)}
+.top-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto;justify-content:flex-end}
+.chip{border:1px solid var(--line);background:rgba(9,22,36,.55);color:var(--muted);border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer;backdrop-filter:blur(12px);transition:.2s}
+.chip:hover{color:var(--text);border-color:rgba(125,211,252,.45)}
+.chip.active{background:linear-gradient(135deg,rgba(125,211,252,.22),rgba(192,132,252,.18));color:var(--text);border-color:rgba(125,211,252,.45)}
+
+.side{position:fixed;right:22px;top:96px;bottom:28px;width:min(392px,calc(100vw - 36px));z-index:25;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.search-wrap{padding:14px 16px}
+.search-wrap input{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);border-radius:14px;padding:11px 13px;font-size:14px;outline:none}
+.search-wrap input::placeholder{color:var(--muted)}
+.search-wrap .count{margin-top:9px;font-size:12px;color:var(--muted)}
+
+.detail{flex:1;overflow:auto;padding:22px;display:none}
+.detail.open{display:block}
+.detail .close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;font-size:18px}
+.detail .meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted)}
+.badge.cat{color:var(--text)}
+.detail h2{font-family:"Noto Serif SC",serif;font-size:28px;letter-spacing:.04em;margin-bottom:4px}
+.coord{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;margin:18px 0}
+.tab{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:14px;padding:10px;cursor:pointer;font-size:13px}
+.tab.active{color:var(--text);background:rgba(125,211,252,.14);border-color:rgba(125,211,252,.35)}
+.panel{display:none}
+.panel.active{display:block;animation:fade .22s ease}
+.panel ul{list-style:none;display:grid;gap:10px;margin-top:6px}
+.panel li{line-height:1.75;color:#d8e7f5;padding-left:18px;position:relative}
+.panel li::before{content:"";position:absolute;left:0;top:12px;width:7px;height:7px;border-radius:50%;background:var(--sky)}
+.formula{margin:18px 0 10px;padding:15px 16px;border:1px solid rgba(244,211,138,.28);background:linear-gradient(135deg,rgba(244,211,138,.1),rgba(244,114,182,.07));border-radius:18px}
+.formula .label{font-size:11px;letter-spacing:.2em;color:var(--gold);margin-bottom:8px}
+.formula code{font-size:17px;color:#fff;font-family:"Cambria Math","Times New Roman",serif}
+.advanced-note{color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px}
+.related{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.related button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:12px;cursor:pointer}
+
+.intro{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(16,43,67,.55),rgba(4,10,18,.92));padding:24px}
+.intro-box{max-width:680px;text-align:center}
+.intro .eyebrow{font-size:12px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase}
+.intro h2{font-family:"Noto Serif SC",serif;font-size:clamp(38px,7vw,68px);letter-spacing:.12em;margin:14px 0 12px}
+.intro p{color:var(--muted);line-height:1.9;font-size:15px;max-width:560px;margin:0 auto 24px}
+.cta{border:0;border-radius:999px;padding:15px 28px;background:linear-gradient(135deg,#7dd3fc,#c084fc);color:#06121f;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 12px 38px rgba(125,211,252,.28)}
+.hint{position:fixed;left:22px;bottom:22px;z-index:15;color:var(--muted);font-size:13px;line-height:1.8;pointer-events:none}
+.hint b{color:var(--text)}
+.legend{position:fixed;left:22px;bottom:82px;z-index:15;display:grid;gap:7px;pointer-events:none}
+.legend span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+@media (max-width:760px){
+  .topbar{padding:14px 14px;gap:8px}
+  .brand h1{font-size:20px}
+  .top-actions{gap:6px;max-width:62vw}
+  .chip{padding:7px 10px;font-size:12px}
+  .side{left:14px;right:14px;top:auto;bottom:14px;width:auto;max-height:52vh}
+  .detail{padding:18px}
+  .detail h2{font-size:23px}
+  .legend{display:none}
+  .hint{left:16px;bottom:18px;font-size:12px}
+}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="kicker">Geography Atlas · 3D Interactive Globe</div>
+    <h1>寰球<span>星图</span></h1>
+  </div>
+  <nav class="top-actions" id="layerNav">
+    <button class="chip active" data-layer="surface">地表</button>
+    <button class="chip" data-layer="atmosphere">大气</button>
+    <button class="chip" data-layer="hydro">水文</button>
+    <button class="chip" data-layer="crust">地层</button>
+  </nav>
+</header>
+
+<aside class="side">
+  <div class="card search-wrap">
+    <input id="search" type="search" placeholder="搜索地形、洋流、城市、盆地……">
+    <div class="count" id="count"></div>
+  </div>
+  <section class="card detail" id="detail" aria-live="polite"></section>
+</aside>
+
+<div class="legend" id="legend"></div>
+<div class="hint"><b>拖动</b>旋转地球 · <b>滚轮 / 双指</b>缩放 · <b>点击光点</b>查看知识点</div>
+
+<div class="intro" id="intro">
+  <div class="intro-box">
+    <div class="eyebrow">From Surface to Atmosphere</div>
+    <h2>寰球星图</h2>
+    <p>从高原裂谷到大气环流，从洋流沉积到城市区位。拖动这颗 3D 地球，点击发光点位，查看中学地理要点与少量大学拓展公式。</p>
+    <button class="cta" id="startBtn">点亮地球 ✦</button>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const CATEGORIES = {
+  landform: {label:'地貌', color:'#7dd3fc'},
+  plate: {label:'板块', color:'#f59e0b'},
+  hydro: {label:'水文', color:'#38bdf8'},
+  atmosphere: {label:'大气', color:'#c084fc'},
+  human: {label:'人文', color:'#f472b6'},
+  underground: {label:'地下', color:'#a3e635'}
+};
+
+const PLACES = [
+  {
+    id:'tibet', name:'青藏高原', lat:34.8, lon:88.5, cat:'plate',
+    school:['亚欧板块与印度洋板块碰撞挤压，地壳不断抬升，形成世界最高高原。','平均海拔高，气温低，冰川与冻土广布，是多条大江大河的源头。','高原地形会影响周边气流运动，形成独特的高原气候与垂直差异。'],
+    advanced:{formula:'Δh = h₂ − h₁', note:'海拔是某地高出海平面的高度；相对高度表示两地海拔差。高原近地面受热后可产生局地热力上升气流，增强局部对流。'},
+    related:['everest','andes','tarim']
+  },
+  {
+    id:'everest', name:'珠穆朗玛峰', lat:27.99, lon:86.92, cat:'landform',
+    school:['喜马拉雅山脉主峰，位于中国与尼泊尔边境，是世界最高峰。','板块持续挤压使山脉缓慢抬升，山峰形态受冰川、风化和坡面侵蚀共同塑造。','山地垂直自然带随海拔升高而变化，植物、气候和景观分层明显。'],
+    advanced:{formula:'α = arctan(h / d)', note:'坡度由垂直高差 h 与水平距离 d 决定；坡度越陡，坡面物质越容易失稳，侵蚀与滑坡风险也越高。'},
+    related:['tibet','andes']
+  },
+  {
+    id:'andes', name:'安第斯山脉', lat:-31.5, lon:-70.2, cat:'plate',
+    school:['美洲板块与南极洲板块挤压形成，呈南北走向纵贯南美西部。','山脉阻挡西风，迎风坡形成地形雨，背风坡气流下沉，气候偏干旱。','西侧海岸陡峭，东坡向着亚马孙平原缓缓降低。'],
+    advanced:{formula:'迎风坡降水先增后减，背风坡为焚风效应', note:'气流在迎风坡抬升冷却成云致雨；越过山脊后下沉增温，空气变得干燥，可形成焚风。'},
+    related:['tibet','mariana','peru']
+  },
+  {
+    id:'rift', name:'东非大裂谷', lat:-1.5, lon:36.5, cat:'underground',
+    school:['板块张裂拉伸形成的巨型断裂带，被称为“地球表面最大的伤疤”。','中间地块下沉，两侧抬升，沿线多湖泊、火山和断层。','未来若继续张裂，海水可能沿裂谷进入，形成新的海洋。'],
+    advanced:{formula:'离散边界：岩石圈受拉张 → 地幔上涌', note:'拉张作用使地壳变薄并产生裂隙，地幔物质上涌冷却，推动两侧板块分离。'},
+    related:['iceland','mariana']
+  },
+  {
+    id:'mariana', name:'马里亚纳海沟', lat:18.2, lon:142.2, cat:'underground',
+    school:['大洋板块俯冲到大陆板块之下，形成地球上最深的海沟。','俯冲带地震、火山活动集中，是板块消亡边界的典型代表。','海沟深处压力巨大，环境黑暗寒冷，生物具有特殊适应性。'],
+    advanced:{formula:'p = p₀ + ρ g h', note:'静水压力随深度 h 近似线性增大；ρ 为海水密度，g 为重力加速度，p₀ 为海面压力。'},
+    related:['andes','rift','iceland']
+  },
+  {
+    id:'greatlakes', name:'北美五大湖', lat:45.0, lon:-83.0, cat:'hydro',
+    school:['冰川侵蚀形成洼地，积水后构成世界最大淡水湖群之一。','湖泊可以调节河流径流，稳定周边气温，并提供航运、供水和渔业资源。','冰期过后，冰川消退留下大量湖盆与冰碛地貌。'],
+    advanced:{formula:'径流系数 α = R / P', note:'R 为流域径流深度，P 为降水量；差值代表蒸发、下渗、截留和人类取用等消耗。'},
+    related:['amazon','congo']
+  },
+  {
+    id:'amazon', name:'亚马孙平原', lat:-3.2, lon:-62.0, cat:'hydro',
+    school:['地处赤道附近，全年高温多雨，形成世界最大的热带雨林区。','亚马孙河流量巨大、支流众多，流域覆盖广阔平原。','雨林通过光合作用、蒸腾和碳汇调节区域气候与全球碳氧平衡。'],
+    advanced:{formula:'水循环：蒸发 → 水汽输送 → 降水 → 径流', note:'植被越强，截留与蒸散越明显；平原地形使水流缓慢，河道蜿蜒，湿地广布。'},
+    related:['congo','greatlakes']
+  },
+  {
+    id:'congo', name:'刚果盆地', lat:-1.2, lon:23.5, cat:'atmosphere',
+    school:['四周高、中部低的封闭盆地，热带雨林气候全年湿热。','盆地内河流汇聚，形成稠密水系，水能与生物资源丰富。','地形使气流在盆地内汇聚，多云雨和雾。'],
+    advanced:{formula:'水系密度受降水、坡度、岩层透水性共同影响', note:'降水充足、坡度适中且岩层不易透水时，地表支流更容易发育成河网。'},
+    related:['amazon','sahara']
+  },
+  {
+    id:'sahara', name:'撒哈拉沙漠', lat:23.5, lon:9.0, cat:'atmosphere',
+    school:['受副热带高压和干燥信风影响，全年干旱少雨，昼夜温差大。','地表以荒漠、戈壁和沙丘为主，绿洲依靠地下水或水源地存在。','周边居民活动与水源分布关系密切。'],
+    advanced:{formula:'Rₙ = (1 − α)S + L↓ − L↑', note:'Rₙ 为净辐射，α 为地表反射率；干燥沙面反射率高，夜间长波辐射散失快，降温明显。'},
+    related:['tarim','deadsea']
+  },
+  {
+    id:'deadsea', name:'死海', lat:31.5, lon:35.5, cat:'hydro',
+    school:['位于西亚低洼地带，湖面是陆地最低点之一。','气候炎热干燥，蒸发旺盛，湖水盐度极高，浮力大。','周边断裂发育，属于板块边界附近的下沉洼地。'],
+    advanced:{formula:'浮力 F = ρ g V', note:'盐度高使水体密度 ρ 增大，相同体积 V 排开液体产生的浮力更强，人更容易浮在水面。'},
+    related:['sahara','rift']
+  },
+  {
+    id:'ganges', name:'恒河三角洲', lat:23.4, lon:90.5, cat:'human',
+    school:['河流携带泥沙在河口沉积，形成地势低平的三角洲。','河网密布，土壤肥沃，灌溉水源充足，农业和人口高度密集。','季风洪水与风暴潮对聚落和交通有明显影响。'],
+    advanced:{formula:'人口密度 D = P / A', note:'P 为人口数量，A 为区域面积；平坦肥沃、水源充足的区域往往能承载更高人口密度。'},
+    related:['yangtze','amazon']
+  },
+  {
+    id:'artesian', name:'大自流盆地', lat:-25.5, lon:138.5, cat:'underground',
+    school:['澳大利亚中部大型盆地，埋藏丰富的承压地下水。','岩层倾斜且上下有隔水层，地下水在压力作用下可沿井自动流出。','地下水常用于牧业供水，过度开采会影响水位和生态。'],
+    advanced:{formula:'承压水补给区与排泄区分离', note:'含水层被隔水层夹住，地下水承受压力；井位、水位和地质构造共同决定能否自流。'},
+    related:['tarim','rift']
+  },
+  {
+    id:'iceland', name:'冰岛', lat:65.0, lon:-18.6, cat:'plate',
+    school:['位于大西洋洋中脊，板块张裂使火山、温泉和冰川并存。','新生洋壳在这里形成，地热资源丰富。','岛屿景观由火山岩、冰蚀地貌和海岸侵蚀共同塑造。'],
+    advanced:{formula:'洋中脊：地幔上涌 → 冷却成玄武岩 → 板块向两侧移动', note:'洋中脊是海底山脉，也是新洋壳生成处；张裂作用让地壳不断更新。'},
+    related:['rift','mariana']
+  },
+  {
+    id:'peru', name:'秘鲁寒流', lat:-14.5, lon:-75.5, cat:'hydro',
+    school:['沿南美西岸自南向北流动，属于上升补偿流。','寒流降温减湿，使沿岸沙漠延伸；深层冷水上涌带来营养盐，形成渔场。','离岸风是表层海水被带走的重要原因。'],
+    advanced:{formula:'离岸风 → 表层水离岸 → 深层冷水补偿上升', note:'寒流使近地面空气冷却，大气稳定，不易对流成雨，因此沿岸干旱少云。'},
+    related:['kuroshio','andes']
+  },
+  {
+    id:'tarim', name:'塔里木盆地', lat:39.2, lon:82.5, cat:'atmosphere',
+    school:['深居内陆，四周高山阻挡，海洋水汽难以到达。','温带大陆性气候，降水稀少，多沙漠、戈壁和内流河。','河流主要依靠高山冰雪融水补给，季节变化明显。'],
+    advanced:{formula:'内流河径流最终不注入海洋', note:'内流区水量受气温、融雪和蒸发影响；绿洲多分布在山麓水源和河流沿岸。'},
+    related:['sahara','tibet']
+  },
+  {
+    id:'yangtze', name:'长江三角洲', lat:31.2, lon:121.5, cat:'human',
+    school:['河口冲积平原，地形平坦，河海联运便利，城市密集。','农业、工业、服务业和交通网络发达，是重要的城市群与经济区。','人口、产业与基础设施沿交通线和水源地集聚。'],
+    advanced:{formula:'区位：地形 · 水源 · 交通 · 市场 · 资源 · 政策', note:'城市与产业选址不只看单一因素，而是多要素叠加；河流冲积平原通常提供耕地、水源和航运条件。'},
+    related:['ganges','europe']
+  },
+  {
+    id:'europe', name:'西欧城市群', lat:51.2, lon:4.2, cat:'human',
+    school:['平原广阔，气候温和，河运与海运发达，城市和工业密集。','城市之间通过交通网络共享市场、劳动力和基础设施。','高等级城市服务范围更大，等级越低，数量越多。'],
+    advanced:{formula:'城市等级越高，服务范围越大，数量越少', note:'城市群内部存在分工协作；交通条件决定城市之间的联系强度和要素流动效率。'},
+    related:['yangtze','kuroshio']
+  },
+  {
+    id:'kuroshio', name:'黑潮（日本暖流）', lat:30.5, lon:135.0, cat:'hydro',
+    school:['西北太平洋强大暖流，自西南向东北流动，影响日本及周边海域。','暖流增温增湿，与沿岸气候、渔场和海雾分布关系密切。','洋流是全球热量和水汽输送的重要途径。'],
+    advanced:{formula:'a_c = 2 Ω v sin φ', note:'a_c 为地转偏向加速度，Ω 为地球自转角速度，v 为速度，φ 为纬度；北半球向右偏，南半球向左偏。'},
+    related:['peru','europe']
+  }
+];
+
+const stage = document.getElementById('stage');
+const detail = document.getElementById('detail');
+const search = document.getElementById('search');
+const count = document.getElementById('count');
+const legend = document.getElementById('legend');
+const intro = document.getElementById('intro');
+const startBtn = document.getElementById('startBtn');
+
+let scene, camera, renderer, controls, earth, markerGroup, atmosphereMesh, starField;
+let markers = [];
+let selectedId = null;
+let activeLayer = 'surface';
+let pointerDown = {x:0,y:0};
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const R = 1.3;
+
+const LAYERS = {
+  surface:{radius:4.75, cats:['landform','human','plate','hydro','atmosphere','underground']},
+  atmosphere:{radius:6.3, cats:['atmosphere']},
+  hydro:{radius:5.35, cats:['hydro']},
+  crust:{radius:3.1, cats:['plate','underground']}
+};
+
+function latLonToVec3(lat, lon, radius){
+  const phi = (90 - lat) * Math.PI / 180;
+  const theta = (lon + 180) * Math.PI / 180;
+  const x = -radius * Math.sin(phi) * Math.cos(theta);
+  const y = radius * Math.cos(phi);
+  const z = radius * Math.sin(phi) * Math.sin(theta);
+  return new THREE.Vector3(x,y,z);
+}
+
+function init(){
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 100);
+  camera.position.set(0, .7, 4.75);
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  stage.appendChild(renderer.domElement);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = .06;
+  controls.minDistance = 2.6;
+  controls.maxDistance = 8.5;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = .35;
+
+  const ambient = new THREE.AmbientLight(0xb8d4e8, 1.9);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.8);
+  sun.position.set(3,1.5,5);
+  const rim = new THREE.DirectionalLight(0x7dd3fc, .9);
+  rim.position.set(-5,-2,-4);
+  scene.add(ambient,sun,rim);
+
+  const texLoader = new THREE.TextureLoader();
+  const earthGeo = new THREE.SphereGeometry(R, 96, 64);
+  const earthMat = new THREE.MeshPhongMaterial({color:0x2a5a78, emissive:0x081620, shininess:22, specular:0x224455});
+  earth = new THREE.Mesh(earthGeo, earthMat);
+  scene.add(earth);
+  texLoader.load('https://fastly.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg',
+    tex=>{tex.colorSpace=THREE.SRGBColorSpace; earthMat.map=tex; earthMat.needsUpdate=true;},
+    undefined, ()=>{}
+  );
+
+  atmosphereMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(R*1.12, 64, 64),
+    new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:.12, side:THREE.BackSide, blending:THREE.AdditiveBlending, depthWrite:false})
+  );
+  scene.add(atmosphereMesh);
+
+  starField = makeStars();
+  scene.add(starField);
+
+  markerGroup = new THREE.Group();
+  scene.add(markerGroup);
+  buildMarkers();
+  buildLegend();
+  bindEvents();
+  animate();
+}
+
+function makeStars(){
+  const count = 1400;
+  const pos = new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(18 + Math.random()*18);
+    pos.set([v.x,v.y,v.z], i*3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({color:0xbfdcff, size:.018, transparent:true, opacity:.72, sizeAttenuation:true});
+  return new THREE.Points(geo,mat);
+}
+
+function buildMarkers(){
+  PLACES.forEach(place=>{
+    const c = CATEGORIES[place.cat].color;
+    const geo = new THREE.SphereGeometry(.028, 18, 18);
+    const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(c), transparent:true, opacity:.95});
+    const mesh = new THREE.Mesh(geo,mat);
+    mesh.position.copy(latLonToVec3(place.lat,place.lon,R+0.018));
+    mesh.userData.place = place;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(.045,.055,28),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(c), transparent:true, opacity:.35, side:THREE.DoubleSide, depthWrite:false})
+    );
+    ring.position.copy(mesh.position);
+    markerGroup.add(mesh,ring);
+    markers.push({place,mesh,ring});
+  });
+}
+
+function buildLegend(){
+  legend.innerHTML = Object.entries(CATEGORIES).map(([k,v])=>`<span><i class="dot" style="background:${v.color}"></i>${v.label}</span>`).join('');
+}
+
+function visiblePlaces(){
+  const q = search.value.trim().toLowerCase();
+  return PLACES.filter(p=>{
+    const layerOk = LAYERS[activeLayer].cats.includes(p.cat);
+    const qOk = !q || [p.name,CATEGORIES[p.cat].label,...(p.school||[])].join(' ').toLowerCase().includes(q);
+    return layerOk && qOk;
+  });
+}
+
+function refreshMarkers(){
+  const list = visiblePlaces();
+  const ids = new Set(list.map(p=>p.id));
+  markers.forEach(m=>{
+    const on = ids.has(m.place.id);
+    m.mesh.visible = on;
+    m.ring.visible = on;
+    const target = on ? 1 : .25;
+    m.mesh.material.opacity = target;
+    m.ring.material.opacity = on ? .35 : .08;
+  });
+  count.textContent = `当前展示 ${list.length} 个知识点点位`;
+}
+
+function openPlace(place){
+  selectedId = place.id;
+  const cat = CATEGORIES[place.cat];
+  const related = (place.related||[]).map(id=>PLACES.find(p=>p.id===id)).filter(Boolean);
+  detail.classList.add('open');
+  detail.innerHTML = `
+    <button class="close" id="closeDetail" aria-label="关闭">×</button>
+    <div class="meta">
+      <span class="badge cat" style="border-color:${cat.color}55;color:${cat.color}">${cat.label}</span>
+      <span class="badge">${place.lat.toFixed(1)}° / ${place.lon.toFixed(1)}°</span>
+    </div>
+    <h2>${place.name}</h2>
+    <div class="coord">${cat.label} · 点击其他光点可切换知识点</div>
+    <div class="tabs">
+      <button class="tab active" data-panel="school">中学要点</button>
+      <button class="tab" data-panel="advanced">拓展公式</button>
+    </div>
+    <section class="panel active" id="panel-school">
+      <ul>${place.school.map(x=>`<li>${x}</li>`).join('')}</ul>
+    </section>
+    <section class="panel" id="panel-advanced">
+      <div class="formula"><div class="label">大学拓展 · 跨学科公式</div><code>${place.advanced.formula}</code></div>
+      <p class="advanced-note">${place.advanced.note}</p>
+    </section>
+    ${related.length?`<div class="related">${related.map(r=>`<button data-id="${r.id}">${r.name}</button>`).join('')}</div>`:''}
+  `;
+  detail.scrollTop = 0;
+  document.getElementById('closeDetail').onclick = closeDetail;
+  detail.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    detail.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    detail.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    detail.querySelector('#panel-'+t.dataset.panel).classList.add('active');
+  });
+  detail.querySelectorAll('.related button').forEach(b=>b.onclick=()=>{
+    const p = PLACES.find(x=>x.id===b.dataset.id);
+    if(p) openPlace(p);
+  });
+}
+
+function closeDetail(){
+  selectedId = null;
+  detail.classList.remove('open');
+  detail.innerHTML = '';
+}
+
+function bindEvents(){
+  window.addEventListener('resize', onResize);
+  search.addEventListener('input', refreshMarkers);
+  document.getElementById('layerNav').addEventListener('click', e=>{
+    const btn = e.target.closest('.chip'); if(!btn) return;
+    activeLayer = btn.dataset.layer;
+    document.querySelectorAll('#layerNav .chip').forEach(x=>x.classList.toggle('active',x===btn));
+    controls.autoRotate = false;
+    refreshMarkers();
+    closeDetail();
+  });
+  renderer.domElement.addEventListener('pointerdown', e=>{pointerDown.x=e.clientX;pointerDown.y=e.clientY});
+  renderer.domElement.addEventListener('pointerup', onPick);
+  startBtn.addEventListener('click', ()=>{intro.style.display='none'; controls.autoRotate=true;});
+}
+
+function onPick(e){
+  const moved = Math.hypot(e.clientX-pointerDown.x, e.clientY-pointerDown.y);
+  if(moved > 6) return;
+  pointer.x = (e.clientX / innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer,camera);
+  const meshes = markers.filter(m=>m.mesh.visible).map(m=>m.mesh);
+  const hits = raycaster.intersectObjects(meshes,false);
+  if(hits.length){
+    const place = hits[0].object.userData.place;
+    openPlace(place);
+    controls.autoRotate = false;
+  }
+}
+
+function onResize(){
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const targetBase = LAYERS[activeLayer].radius;
+  const fit = innerWidth < 760 ? 1.28 : 1;
+  const target = targetBase * fit;
+  const dist = camera.position.distanceTo(controls.target);
+  if(Math.abs(dist-target)>.03){
+    const dir = camera.position.clone().normalize();
+    camera.position.lerp(dir.multiplyScalar(target), .045);
+  }
+  markers.forEach((m,i)=>{
+    const pulse = 1 + Math.sin(performance.now()/420 + i*.7)*.16;
+    m.ring.scale.setScalar(pulse);
+  });
+  atmosphereMesh.material.opacity = activeLayer==='atmosphere' ? .22 : .12;
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+window.__geo = { PLACES, openPlace };
+refreshMarkers();
+init();
+if (location.search.includes('skipintro')) {
+  intro.style.display = 'none';
+  controls.autoRotate = true;
+}
+</script>
+</body>
+</html>
