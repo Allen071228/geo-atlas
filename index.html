@@ -1710,14 +1710,14 @@ function init(){
   );
   scene.add(atmosphereMesh);
 
-  /* 昼夜半球遮罩：夜半球压暗，晨昏线为平滑过渡带 */
+  /* 实时晨昏圈：只画昼夜分界亮线，不压暗昼/夜半球 */
   nightMat = new THREE.ShaderMaterial({
     transparent:true, depthWrite:false, side:THREE.FrontSide,
     uniforms:{ uSun:{value:new THREE.Vector3(1,0,0)} },
     vertexShader:`
       varying vec3 vN;
       void main(){
-        vN = normalize(normalMatrix * normal);
+        vN = normalize(normal);  // 地球无旋转缩放，世界法线即局部法线，与 uSun 同空间
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
       }`,
     fragmentShader:`
@@ -1725,12 +1725,11 @@ function init(){
       varying vec3 vN;
       void main(){
         float d = dot(normalize(vN), normalize(uSun));
-        float day = smoothstep(-0.06, 0.06, d);
-        float night = 1.0 - day;
-        float line = 1.0 - smoothstep(0.0, 0.10, abs(d));
-        vec4 nightCol = vec4(0.008, 0.025, 0.07, night*0.72);
-        vec4 lineCol  = vec4(0.55, 0.85, 1.0, line*0.5);
-        gl_FragColor = mix(nightCol, lineCol, line*0.7);
+        float band = 1.0 - smoothstep(0.0, 0.10, abs(d));  // 交界亮带
+        float core = 1.0 - smoothstep(0.0, 0.035, abs(d));  // 线芯白亮
+        vec4 lineCol = vec4(0.66, 0.93, 1.0, band*0.95);
+        vec4 coreCol = vec4(1.0, 1.0, 1.0, core*1.0);
+        gl_FragColor = mix(lineCol, coreCol, core);
       }`
   });
   nightMesh = new THREE.Mesh(new THREE.SphereGeometry(R*1.004, 96, 64), nightMat);
@@ -2256,7 +2255,7 @@ function animate(){
   }
   const d = camera.position.distanceTo(controls.target);
 
-  /* 昼夜遮罩与主光跟随当前真实太阳方向 */
+  /* 晨昏圈方向与主光跟随当前真实太阳方向 */
   const sunDir = sunDirection();
   if(nightMat){ nightMat.uniforms.uSun.value.copy(sunDir); }
   if(sunLight){ sunLight.position.copy(sunDir).multiplyScalar(5); }
